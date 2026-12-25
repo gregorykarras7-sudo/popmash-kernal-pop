@@ -1,8 +1,10 @@
-# PopMash Kernal Pop v1.2.7 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.2.8 — LIVE https://kernalpop.pages.dev/
+
+**v1.2.8:** 🧈 The rare fast-falling small butter power-up is named **Butter Boost** (Gregory Dec 24, 2026) — name used in race info, How to Play, welcome, legend title/aria label (legend stays symbol-only 🧈), catch status (“🧈 Butter Boost! +1 ⭐”) and manifest.
 
 **v1.2.7:** 🏁 Legend race power-ups are **symbol only** (Gregory Dec 24, 2026) — home legend 🏁 ❤️ · 🏁 🍃 · 🏁 🧈 and game legend ❤️ · 🍃 · 🧈, no words (meanings stay in How to Play/welcome and in title/aria labels).
 
-**v1.2.6:** ❤️🍃 **Race hearts + shooting stalk leaves (Gregory Dec 24, 2026)** — in 2 Player Race only, random ❤️ hearts float by about every 6.5–11.5 seconds; grabbing one gives +1 health (can bank up to 2 extra). 🍃 Leaves — not popcorn — shoot out from the corn stalks and must be dodged: a leaf hit costs 1 heart, slows and knocks you back. Leaves are progressively more frequent and faster by difficulty (Easy every 3.4–5.2s at 250 speed · Medium 2.4–3.8s at 320 · Hard 1.5–2.6s at 395, tightening slightly near the butter). A rare 🧈 small butter also falls fast from the top in races (first chance after 9–17s, then every 18–32s) — catching it clears slow-down, surges you forward, gives +1 ⭐ and a brief safe flash. Bot seeks hearts/small butter and dodges leaves; friend-room host state carries hearts/leaves. Embedded narration predates this line.
+**v1.2.6:** ❤️🍃 **Race hearts + shooting stalk leaves (Gregory Dec 24, 2026)** — in 2 Player Race only, random ❤️ hearts float by about every 6.5–11.5 seconds; grabbing one gives +1 health (can bank up to 2 extra). 🍃 Leaves — not popcorn — shoot out from the corn stalks and must be dodged: a leaf hit costs 1 heart, slows and knocks you back. Leaves are progressively more frequent and faster by difficulty (Easy every 3.4–5.2s at 250 speed · Medium 2.4–3.8s at 320 · Hard 1.5–2.6s at 395, tightening slightly near the butter). A rare 🧈 Butter Boost (small butter) also falls fast from the top in races (first chance after 9–17s, then every 18–32s) — catching it clears slow-down, surges you forward, gives +1 ⭐ and a brief safe flash. Bot seeks hearts/small butter and dodges leaves; friend-room host state carries hearts/leaves. Embedded narration predates this line.
 
 **v1.2.5:** 🌟 More stars to gather (Gregory Dec 24, 2026) — main star chance 38% → 75% per obstacle, plus a 45% second star in a row offset after the obstacle (~3× the stars; each still +1 extra). Copy updated in intro/How to/welcome.
 

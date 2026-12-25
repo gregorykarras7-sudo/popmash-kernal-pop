@@ -100,7 +100,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li hurt">💥 Hit obstacle <b>−1 ❤️</b></span>
 <span class="li bonus" title="Race heart: +1 health" aria-label="Race heart: plus 1 health">🏁 ❤️</span>
 <span class="li hurt" title="Race leaves: dodge, minus 1 heart" aria-label="Race leaves: dodge, minus 1 heart">🏁 🍃</span>
-<span class="li bonus" title="Race rare small butter: boost" aria-label="Race rare small butter: boost">🏁 🧈</span>
+<span class="li bonus" title="Race Butter Boost: rare fast-falling small butter" aria-label="Race Butter Boost: rare fast-falling small butter">🏁 🧈</span>
 <span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
 </div>
 <div class="lbl">DIFFICULTY</div>
@@ -124,7 +124,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button class="modebtn" type="button" data-race="human">👥 Human<small>same screen</small></button>
 <button class="modebtn" type="button" data-race="relay">🔗 Friend Room<small>human only · chat</small></button>
 </div>
-<p class="muted" id="raceInfo">Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 small butter falls fast — catch it for a boost! Hits slow you down; hit the back of the screen and you fail!</p>
+<p class="muted" id="raceInfo">Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 Butter Boost falls fast — catch it! Hits slow you down; hit the back of the screen and you fail!</p>
 <div id="relayPanel" class="hidden">
 <div class="row"><input id="raceName" maxlength="16" placeholder="Your name" aria-label="Your name"><button class="btn small" type="button" id="btnCreateRoom">🔗 Create room &amp; share link</button></div>
 <div class="row"><input id="roomCodeIn" maxlength="6" placeholder="CODE" aria-label="Room code"><button class="btn small ghost" type="button" id="btnJoinRoom">Join room</button></div>
@@ -151,7 +151,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
-<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 small butter falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
+<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 <b>Butter Boost</b> (small butter) falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
 <li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty.</li>
 <li>🥉 Bronze at 10 · 🥈 Silver at 25 · 🥇 Gold at 50.</li>
 <li>🔒 Lock screen button for stable gameplay. Double-tap to unlock.</li>
@@ -222,7 +222,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li hurt">🏁 Race: back of screen = <b>FAIL</b></span>
 <span class="li bonus" title="Race heart: +1 health" aria-label="Race heart: plus 1 health">❤️</span>
 <span class="li hurt" title="Race leaves: dodge, minus 1 heart" aria-label="Race leaves: dodge, minus 1 heart">🍃</span>
-<span class="li bonus" title="Race rare small butter: boost" aria-label="Race rare small butter: boost">🧈</span>
+<span class="li bonus" title="Race Butter Boost: rare fast-falling small butter" aria-label="Race Butter Boost: rare fast-falling small butter">🧈</span>
 <span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
 </div>
 <div class="popbtns hidden" id="twoPlayerControls">
@@ -250,12 +250,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.7</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.7';
+var APP_VERSION='v1.2.8';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -387,7 +387,7 @@ function updateRaceExtras(g,dt,rng){
  g.pickups=g.pickups.filter(function(h){return !h.got&&h.x>-50});
  g.leaves.forEach(function(l){l.x+=l.vx*dt;l.y+=l.vy*dt+Math.sin(g.t*7+l.phase)*26*dt;l.rot+=l.spin*dt});
  g.leaves=g.leaves.filter(function(l){return !l.got&&l.x>-50&&l.y>-50&&l.y<H-GROUND+30});
- g.butters.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.spin*dt}); // rare 🧈 small butter falls fast
+ g.butters.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.spin*dt}); // rare 🧈 Butter Boost falls fast
  g.butters=g.butters.filter(function(b){return !b.got&&b.x>-50&&b.y<H-GROUND+36});
  g.heartTimer-=dt;
  if(g.heartTimer<=0){
@@ -843,7 +843,7 @@ function syncHome(){
  if(ri)ri.textContent=prefs.race==='bot'?'🤖 You vs the Bot on the same course. Grab ❤️ hearts for +1 health, dodge 🍃 leaves shooting from the stalks. Back of the screen = fail!':
   prefs.race==='human'?'👥 Same screen: P1 taps left / Space / W, P2 taps right / ↑ / L, or use the big POP buttons. Grab ❤️ hearts, dodge 🍃 stalk leaves — back of the screen = fail!':
   prefs.race==='relay'?'🔗 Online friend room — human only, no bots. Create a room and share the link, or join with a code. 💬 Chat included. Grab ❤️ hearts, dodge 🍃 stalk leaves!':
-  'Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 small butter falls fast — catch it for a boost! Hits slow you down; hit the back of the screen and you fail!';
+  'Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 Butter Boost falls fast — catch it! Hits slow you down; hit the back of the screen and you fail!';
  var rn=$('raceName');if(rn&&document.activeElement!==rn)rn.value=prefs.raceName||'';
  $('bestLine').textContent='🏆 Best — 😌 '+best.easy+' · 🪽 '+best.medium+' · 🚀 '+best.hard+' · ♾️ Endless best ('+DIFFS[prefs.difficulty].label+') '+best[endlessBestKey(prefs.difficulty)];
  $('soundBtn').textContent=prefs.sound?'🔊 Effects: ON':'🔇 Effects: OFF';
@@ -1083,7 +1083,7 @@ function loop(ts){
    }
    if((pl.buttersCollected||0)>prev.butters&&G.state==='playing'){
     sfx('win');popParticles(pl.x,pl.y,20,'#ffd93c');syncHud();
-    setStatus('🧈 '+pl.name+' small butter boost! +1 ⭐');
+    setStatus('🧈 '+pl.name+' Butter Boost! +1 ⭐');
    }
    if(pl.hearts>prev.hearts&&G.state==='playing'){
     sfx('star');popParticles(pl.x,pl.y,18,'#ff6b9a');syncHud();
@@ -1675,7 +1675,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.2.7 -->
+<!-- PopMash Support & Suggest popup v1.2.8 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1703,7 +1703,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.2.7', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.2.8', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1843,7 +1843,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab the stars near most obstacles — sometimes two in a row — for +1 extra each.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat). Grab random ❤️ hearts for +1 health, dodge 🍃 leaves shooting from the stalks, and catch the rare fast-falling 🧈 small butter for a boost!", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. ❤️ Hearts give +1 health; 🍃 stalk leaves cost 1 heart — more and faster on harder levels; a rare 🧈 small butter falls fast for a boost. Hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob, stalk, or race 🍃 leaf costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab the stars near most obstacles — sometimes two in a row — for +1 extra each.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat). Grab random ❤️ hearts for +1 health, dodge 🍃 leaves shooting from the stalks, and catch the rare fast-falling 🧈 Butter Boost!", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. ❤️ Hearts give +1 health; 🍃 stalk leaves cost 1 heart — more and faster on harder levels; a rare 🧈 Butter Boost falls fast. Hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob, stalk, or race 🍃 leaf costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
