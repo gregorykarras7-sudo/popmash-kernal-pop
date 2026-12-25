@@ -1,5 +1,6 @@
-# PopMash Kernal Pop v1.3.3 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.4 — LIVE https://kernalpop.pages.dev/
 
+**v1.3.4:** 🏆 **Leaderboard win prompt** (Gregory Dec 25, 2026) — after you reach the 🧈 butter solo it asks “Save your score to the leaderboard?” Yes → fill in your username (prefilled) and it saves/opt-ins and shows on the board; No → nothing is published for that win, even if you were already opted in. Asked every win, no duplicates; leaving before answering asks again next visit.
 **v1.3.3:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.3.2:** 🔒 **Screen-lock jolt fix** (Gregory Dec 25, 2026) — tapping Screen lock no longer jolts the page up: scroll position is captured on pointerdown before the browser focus-scrolls the button (and focus is prevented), then restored sync + rAF + timers; status line reserves two lines so lock/unlock text can't grow/shrink and shove the board; Lock/Pause buttons are fixed-width nowrap so label changes never wrap the row.
 

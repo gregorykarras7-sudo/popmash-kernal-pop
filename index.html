@@ -255,12 +255,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.3</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.3';
+var APP_VERSION='v1.3.4';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -1048,7 +1048,7 @@ function endRun(){
  }
  if(!G.lbRecorded){
   G.lbRecorded=true;
-  if(window.PopMashLeaderboard)PopMashLeaderboard.record(won,Math.max(1,G.score),G.id);
+  if(window.PopMashLeaderboard){if(won&&PopMashLeaderboard.promptWin)PopMashLeaderboard.promptWin(Math.max(1,G.score),G.id,G.score,'🧈 Butter reached · ⭐ '+G.score);else PopMashLeaderboard.record(won,Math.max(1,G.score),G.id);}
  }
  var medal=medalFor(G.score);
  $('ovTitle').textContent=G.endless?'♾️ Endless run over!':won?'🧈🏆 You reached the butter!':(G.cause==='ground'?'💥 You hit the ground!':G.cause==='stalk-bottom'?'💥 You hit a floor stalk!':(G.cause==='stalk-top'||G.cause==='stalk')?'💥 You hit a ceiling stalk!':'💥 You hit a falling corn cob!');
@@ -1725,7 +1725,7 @@ function mount(){document.body.appendChild(wrap);
  wrap.querySelector("#pmlb-refresh").onclick=refresh;
  nameIn.onchange=function(){S.name=cleanName(nameIn.value);nameIn.value=S.name;
    try{localStorage.setItem(NAMEKEY,S.name)}catch(e){}save(S);publish(false)};
- opt.onchange=function(){S.optIn=opt.checked;save(S);publish(!opt.checked);if(opt.checked)refresh()}}
+ opt.onchange=function(){S.optIn=opt.checked;save(S);publish(!opt.checked);if(opt.checked)refresh()};schedulePrompt()}
 function renderMine(){var el=wrap.querySelector("#pmlb-mine");if(!el)return;
  el.textContent="You: "+(S.wins|0)+" wins · "+(S.points|0)+" pts · "+(S.games|0)+" games"+(S.optIn?" · on the board ✅":" · not on the board")}
 function refresh(){var list=wrap.querySelector("#pmlb-list");list.textContent="Loading community board…";
@@ -1733,11 +1733,93 @@ function refresh(){var list=wrap.querySelector("#pmlb-list");list.textContent="L
   list.innerHTML=rows.map(function(r,i){var me=r.deviceId===S.deviceId;
    return '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;'+(me?"background:#3a2d7a;font-weight:800":"")+'">'+
    "<span>"+(i+1)+". "+r.name.replace(/</g,"&lt;")+(i===0?" 👑":" 🏆")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts</span></div>"}).join("")})}
+/* Win prompt (Gregory Dec 25, 2026): after a win, ask before saving to the
+   leaderboard — even if already opted in. Yes -> username (prefilled) ->
+   opt in + record/publish once. No -> that win is never recorded/published.
+   Pending prompts persist, so leaving before answering asks again next visit. */
+var promptEl=null,promptTimer=null,activePrompt=null;
+function pendingWins(){if(!Array.isArray(S.pendingWins))S.pendingWins=[];return S.pendingWins}
+function promptWin(points,eventId,score,label){
+ var id=eventId||(GAME+":w:"+Date.now());
+ if(id===lastEvent||id===S.lastEvent)return;
+ var q=pendingWins();
+ for(var i=0;i<q.length;i++)if(q[i].id===id){ /* same win again: refresh final score, never duplicate */
+  q[i].points=points|0;if(isFinite(score))q[i].score=Math.floor(score);if(label)q[i].label=String(label);save(S);schedulePrompt();return}
+ q.push({id:id,points:points|0,score:isFinite(score)?Math.floor(score):null,label:String(label||"")});
+ save(S);schedulePrompt()}
+function schedulePrompt(){
+ if(activePrompt||promptTimer||!pendingWins().length)return;
+ promptTimer=setTimeout(function(){promptTimer=null;showPrompt()},1100)}
+function buildPrompt(){
+ if(promptEl)return promptEl;
+ var el=document.createElement("div");
+ el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Save your score to the leaderboard?");
+ el.style.cssText="position:fixed;inset:0;background:rgba(4,6,26,.82);display:none;align-items:center;justify-content:center;z-index:99990;padding:16px;box-sizing:border-box;font-family:inherit";
+ el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
+ '<div style="font-size:52px;line-height:1">🏆</div>'+
+ '<div id="pmlb-win-ask"><h3 style="margin:8px 0 6px;font-size:24px">You win!</h3>'+
+ '<p style="margin:0 0 6px;font-size:17px">Save your score to the leaderboard?</p>'+
+ '<p id="pmlb-win-label" style="margin:0 0 16px;opacity:.85;font-weight:700"></p>'+
+ '<div style="display:flex;gap:10px"><button id="pmlb-win-yes" type="button" style="flex:1;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font-size:17px;font-weight:800;cursor:pointer">Yes, save it</button>'+
+ '<button id="pmlb-win-no" type="button" style="flex:1;padding:14px;border-radius:999px;border:2px solid #ffd94d;background:transparent;color:#fff;font-size:17px;font-weight:800;cursor:pointer">No thanks</button></div></div>'+
+ '<div id="pmlb-win-name-step" style="display:none"><h3 style="margin:8px 0 6px;font-size:24px">🏆 Leaderboard username</h3>'+
+ '<p style="margin:0 0 12px;opacity:.85;font-size:14px">Username only — no email, no account. This name shows on the community board.</p>'+
+ '<input id="pmlb-win-name" maxlength="16" placeholder="e.g. PopcornPro" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #888;font-size:17px;text-align:center">'+
+ '<p id="pmlb-win-error" style="display:none;margin:8px 0 0;color:#ff9db1;font-weight:700;font-size:14px">Please enter a username of at least 2 characters.</p>'+
+ '<div style="display:flex;gap:10px;margin-top:16px"><button id="pmlb-win-save" type="button" style="flex:1;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font-size:17px;font-weight:800;cursor:pointer">Save to leaderboard</button>'+
+ '<button id="pmlb-win-back" type="button" style="padding:14px 18px;border-radius:999px;border:2px solid #ffd94d;background:transparent;color:#fff;font-size:17px;font-weight:800;cursor:pointer">Back</button></div></div>'+
+ '<div id="pmlb-win-done-step" style="display:none"><h3 style="margin:8px 0 6px;font-size:24px">✅ Saved!</h3>'+
+ '<p id="pmlb-win-done-text" style="margin:0 0 16px;font-size:16px"></p>'+
+ '<div style="display:flex;gap:10px"><button id="pmlb-win-view" type="button" style="flex:1;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font-size:16px;font-weight:800;cursor:pointer">🏆 View leaderboard</button>'+
+ '<button id="pmlb-win-done" type="button" style="flex:1;padding:14px;border-radius:999px;border:2px solid #ffd94d;background:transparent;color:#fff;font-size:16px;font-weight:800;cursor:pointer">Done</button></div></div></div>';
+ document.body.appendChild(el);promptEl=el;
+ function q(s){return el.querySelector(s)}
+ q("#pmlb-win-no").onclick=function(){finishPrompt(false)};
+ q("#pmlb-win-yes").onclick=function(){
+  q("#pmlb-win-ask").style.display="none";q("#pmlb-win-name-step").style.display="block";
+  var inp=q("#pmlb-win-name");inp.value=S.name||"";q("#pmlb-win-error").style.display="none";
+  try{inp.focus();inp.select()}catch(e){}};
+ q("#pmlb-win-back").onclick=function(){
+  q("#pmlb-win-name-step").style.display="none";q("#pmlb-win-ask").style.display="block"};
+ q("#pmlb-win-save").onclick=function(){
+  var name=cleanName(q("#pmlb-win-name").value);
+  if(name.length<2){q("#pmlb-win-error").style.display="block";try{q("#pmlb-win-name").focus()}catch(e){}return}
+  finishPrompt(true,name)};
+ q("#pmlb-win-name").addEventListener("keydown",function(e){if(e.key==="Enter")q("#pmlb-win-save").click()});
+ q("#pmlb-win-done").onclick=closePrompt;
+ q("#pmlb-win-view").onclick=function(){closePrompt();
+  var panel=wrap.querySelector("#pmlb-panel");
+  if(panel){panel.style.display="block";refresh();try{wrap.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}};
+ return el}
+function showPrompt(){
+ var q=pendingWins();if(!q.length||activePrompt)return;
+ activePrompt=q[0];var el=buildPrompt();
+ el.querySelector("#pmlb-win-label").textContent=activePrompt.label||"";
+ el.querySelector("#pmlb-win-ask").style.display="block";
+ el.querySelector("#pmlb-win-name-step").style.display="none";
+ el.querySelector("#pmlb-win-done-step").style.display="none";
+ el.style.display="flex"}
+function closePrompt(){if(promptEl)promptEl.style.display="none";activePrompt=null;schedulePrompt()}
+function finishPrompt(saveIt,name){
+ var item=activePrompt;if(!item)return;
+ S.pendingWins=pendingWins().filter(function(p){return p.id!==item.id});
+ if(!saveIt){ /* No: don't record or publish this win, opted in or not */
+  lastEvent=item.id;S.lastEvent=item.id;save(S);renderMine();closePrompt();return}
+ S.name=name;S.optIn=true;
+ try{localStorage.setItem(NAMEKEY,name)}catch(e){}
+ var nameIn=wrap.querySelector("#pmlb-name"),opt=wrap.querySelector("#pmlb-opt");
+ if(nameIn)nameIn.value=name;if(opt)opt.checked=true;
+ save(S);
+ record(true,item.points,item.id,item.score); /* records + publishes exactly once */
+ var el=buildPrompt();
+ el.querySelector("#pmlb-win-name-step").style.display="none";
+ el.querySelector("#pmlb-win-done-text").textContent="You're on the board as "+name+" 👑🏆";
+ el.querySelector("#pmlb-win-done-step").style.display="block"}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
-window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
+window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.3 -->
+<!-- PopMash Support & Suggest popup v1.3.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1765,7 +1847,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.3.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
