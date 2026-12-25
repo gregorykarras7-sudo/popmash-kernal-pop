@@ -143,7 +143,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <p><button class="btn small" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Go over the welcome message again</button></p>
 <p style="margin-top:10px"><b>How to play Kernal Pop</b></p>
 <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
-<li>Tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
+<li>Hit Play and get ready — <b>3 · 2 · 1</b> countdown, then tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
 <li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near some for +1 extra.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
@@ -244,12 +244,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.3</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.4</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.3';
+var APP_VERSION='v1.2.4';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -289,7 +289,7 @@ function newGame(difficulty,rng,mode,endless){
  var count=mode==='solo'?1:2,players=[];
  for(var i=0;i<count;i++)players.push(makePlayer(i,difficulty,mode));
  return{difficulty:difficulty,mode:mode,playersCount:count,players:players,winner:-1,
-  score:0,stars:0,y:players[0].y,vy:0,rot:0,state:'ready',
+  score:0,stars:0,y:players[0].y,vy:0,rot:0,state:'countdown',countdown:3,countdownFresh:true,
   obstacles:[newObstacle(W+150,difficulty,rng)],obstaclesSpawned:1,obstaclesPassed:0,
   goal:endless?0:DIFFS[difficulty].goal,endless:endless,hearts:players[0].hearts,maxHearts:players[0].maxHearts,invuln:0,lastHit:'',butter:null,t:0,flaps:0,
   id:'kernalpop:'+Date.now()+':'+Math.floor(Math.random()*1e6),lbRecorded:false,cause:''};
@@ -315,7 +315,7 @@ function progressOf(g){if(g.endless)return Math.max(0,Math.min(1,(g.obstaclesPas
 function fallSpeedOf(g,p){var boost=g.endless?1+Math.min(1.2,(g.obstaclesPassed||0)*0.02):1+0.75*progressOf(g);return DIFFS[g.difficulty].fall*(p.fallFactor||1)*boost} // tier base, +75% near butter; endless keeps climbing to +120%
 function flap(g,idx){
  idx=idx||0;var ps=playersOf(g),pl=ps[idx];if(!pl||!pl.alive)return false;
- if(g.state==='ready')g.state='playing';if(g.state!=='playing')return false;
+ if(g.state!=='playing')return false; // taps during the 3·2·1 countdown don't skip it
  pl.vy=FLAP;pl.flaps++;syncLegacy(g);return true;
 }
 function failPlayer(g,idx,cause){
@@ -360,6 +360,15 @@ function obstacleBlocking(pl,p){ // stuck behind it: in its path, just behind th
  return dx>0&&dx<p.r+BIRD_R+26&&dy<p.r+BIRD_R;
 }
 function stepGame(g,dt,rng){
+ if(g.state==='countdown'){ // ⏱️ 3-second get-ready timer after hitting start (Gregory Dec 24)
+  g.countdown=Math.max(0,(g.countdown==null?3:g.countdown)-dt);
+  if(g.countdown<=1e-9){g.countdown=0;
+   g.state='playing';
+   if(g.countdownFresh)playersOf(g).forEach(function(pl){if(pl.alive){pl.vy=FLAP;pl.flaps++}}); // auto-pop at GO so nobody drops
+   g.countdownFresh=false;syncLegacy(g);
+  }
+  return g;
+ }
  if(g.state!=='playing')return g;
  rng=rng||Math.random;
  var ps=playersOf(g),race=ps.length>1;
@@ -445,7 +454,7 @@ try{var sw2=JSON.parse(localStorage.getItem(WINS_KEY)||'null');if(sw2)for(var wd
 function saveWins(){try{localStorage.setItem(WINS_KEY,JSON.stringify(wins))}catch(e){}}
 function endlessUnlocked(){return !!(wins.easy&&wins.medium&&wins.hard)}
 function winsProgress(){return '😌 Easy '+(wins.easy?'✅':'⬜')+' · 🪽 Medium '+(wins.medium?'✅':'⬜')+' · 🚀 Hard '+(wins.hard?'✅':'⬜')}
-var G=null,raf=null,lastTs=0,clouds=[],particles=[];
+var G=null,raf=null,lastTs=0,clouds=[],particles=[],lastCountShown=0;
 for(var ci=0;ci<7;ci++)clouds.push({x:Math.random()*W,y:24+Math.random()*220,s:.6+Math.random()*.9,v:7+Math.random()*10});
 var canvas=$('board'),ctx=canvas.getContext('2d');
 (function fitCanvas(){var dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)})();
@@ -641,12 +650,12 @@ function draw(){
  });
  c.globalAlpha=1;
  if(G){
-  var ps=playersOf(G),bob=G.state==='ready'?Math.sin(performance.now()/320)*7:0;
+  var ps=playersOf(G),bob=(G.state==='ready'||(G.state==='countdown'&&G.countdownFresh))?Math.sin(performance.now()/320)*7:0;
   var wp=G.state==='playing'?performance.now()/55:performance.now()/190;
   ps.forEach(function(pl,idx){
    if(pl.invuln>0&&Math.floor(performance.now()/110)%2===0)c.globalAlpha=.35;
    var style=idx===0?null:{color:4,wing:3,hat:'cap'};
-   drawFlapper(c,pl.x,pl.y+(G.state==='ready'?bob*(idx?-1:1):0),1.15,G.state==='ready'?Math.sin(performance.now()/320)*0.08:pl.rot,wp+idx*2,!pl.alive,style);c.globalAlpha=1;
+   drawFlapper(c,pl.x,pl.y+((G.state==='ready'||(G.state==='countdown'&&G.countdownFresh))?bob*(idx?-1:1):0),1.15,(G.state==='ready'||(G.state==='countdown'&&G.countdownFresh))?Math.sin(performance.now()/320)*0.08:pl.rot,wp+idx*2,!pl.alive,style);c.globalAlpha=1;
    if(ps.length>1){
     c.font='900 15px system-ui,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(6,8,32,.85)';
     var lab=(idx===0?'P1':'P2')+(pl.slow>0?' 🐌':'');
@@ -672,7 +681,16 @@ function draw(){
    var maxH2=G.maxHearts||DIFFS[G.difficulty].hearts,curH2=G.hearts==null?maxH2:G.hearts;
    c.font='900 20px system-ui,sans-serif';c.fillText('❤️'.repeat(Math.max(0,curH2))+'🖤'.repeat(Math.max(0,maxH2-curH2)),W/2,130);
   }
-  if(G.state==='ready'){
+  if(G.state==='countdown'){
+   var cdN=Math.max(1,Math.ceil(G.countdown==null?3:G.countdown));
+   c.font='900 30px system-ui,sans-serif';c.lineWidth=6;
+   c.strokeText('⏱️ Get ready…',W/2,H/2-96);c.fillStyle='#ffd23c';c.fillText('⏱️ Get ready…',W/2,H/2-96);
+   c.font='900 120px system-ui,sans-serif';c.lineWidth=12;
+   c.strokeText(String(cdN),W/2,H/2+42);c.fillStyle='#fff';c.fillText(String(cdN),W/2,H/2+42);
+   c.font='900 24px system-ui,sans-serif';c.lineWidth=6;
+   var cdTxt=ps.length>1?'🏁 Then tap POP to race!':'👆 Then tap to pop!';
+   c.strokeText(cdTxt,W/2,H/2+112);c.fillStyle='#ffd23c';c.fillText(cdTxt,W/2,H/2+112);
+  }else if(G.state==='ready'){
    c.font='900 27px system-ui,sans-serif';c.lineWidth=6;
    var readyTxt=ps.length>1?'🏁 Tap POP to race!':'👆 Tap to pop!';
    c.strokeText(readyTxt,W/2,H/2+112);c.fillStyle='#ffd23c';c.fillText(readyTxt,W/2,H/2+112);
@@ -805,12 +823,20 @@ function startRun(resumeState){
   if(pl.slow==null)pl.slow=0;if(pl.alive==null)pl.alive=true;
  });
  G.obstacles.forEach(function(o){if(!o.scoredBy)o.scoredBy=[!!o.scored,false];if(!o.hitBy)o.hitBy=[!!o.hitDone,false]});
+ if(resumeState&&(G.state==='paused'||G.state==='ready'||G.state==='countdown'||G.state==='playing')){
+  // Resume run = hitting start again: fresh 3·2·1 get-ready, frozen in place,
+  // then play resumes with the saved velocity (no auto-pop mid-run).
+  G.countdownFresh=!G.t&&!G.obstaclesPassed&&!G.score;
+  G.state='countdown';G.countdown=3;
+ }
+ if(G.state==='countdown'&&G.countdown==null)G.countdown=3;
  syncLegacy(G);
  if(G.mode!=='relay')prefs.race=G.mode;prefs.endless=!!G.endless;
  particles=[];
  $('overlay').classList.add('hidden');
  showGame();syncHud();
- setStatus(G.state==='paused'?'⏸️ Paused — tap ▶️ Keep going':playersOf(G).length>1?'🏁 Race! Tap POP — don\'t hit the back!':G.endless?'♾️ Endless! Tap to pop — obstacles keep counting!':'👆 Tap to pop!');
+ setStatus(G.state==='countdown'?'⏱️ Get ready… 3':G.state==='paused'?'⏸️ Paused — tap ▶️ Keep going':playersOf(G).length>1?'🏁 Race! Tap POP — don\'t hit the back!':G.endless?'♾️ Endless! Tap to pop — obstacles keep counting!':'👆 Tap to pop!');
+ lastCountShown=G.state==='countdown'?3:0;
  unlockScreen();scrollToGame(); /* screen lock default OFF on enter (Gregory Dec 24) — tap 🔓 Screen lock to lock */
  startLoop();
 }
@@ -818,7 +844,7 @@ function saveRun(){
  if(!G||G.state==='over'||G.state==='won'||G.mode==='relay')return;
  try{
   var s=JSON.parse(JSON.stringify(G));
-  if(s.state==='playing')s.state='paused';
+  if(s.state==='playing'||s.state==='countdown')s.state='paused';
   localStorage.setItem(SAVE_KEY,JSON.stringify(s));
  }catch(e){}
 }
@@ -880,6 +906,7 @@ function doFlap(idx){
   if(NET.role==='guest'){relaySend({t:'flap'});idx=1}
   else idx=0;
  }
+ if(G.state==='countdown'){setStatus('⏱️ Get ready… '+Math.max(1,Math.ceil(G.countdown==null?3:G.countdown)));return}
  if(G.state==='paused'){if(G.mode!=='relay'||NET.role==='host')togglePause();else relaySend({t:'pause'});return}
  var was=G.state;
  if(flap(G,idx)){
@@ -891,26 +918,39 @@ function doFlap(idx){
 function togglePause(){
  if(!G||G.state==='over'||G.state==='won'||G.state==='ready')return;
  var keepY=window.scrollY;
- if(G.state==='playing'){
-  G.state='paused';saveRun();unlockScreen();
+ if(G.state==='playing'||G.state==='countdown'){
+  G.pausedFrom=G.state;G.state='paused';saveRun();unlockScreen();
   setStatus('⏸️ Paused — tap ▶️ Keep going');
  }else if(G.state==='paused'){
-  G.state='playing';setStatus('🪽 Go!'); /* lock stays as-is/default off */
+  G.state=G.pausedFrom==='countdown'?'countdown':'playing';G.pausedFrom='';
+  setStatus(G.state==='countdown'?'⏱️ Get ready… '+Math.max(1,Math.ceil(G.countdown==null?3:G.countdown)):'🪽 Go!'); /* lock stays as-is/default off */
  }
  syncHud();draw();keepScroll(keepY);if(G.mode==='relay'&&NET.role==='host')relayBroadcastState(true);
  if(window.requestAnimationFrame)requestAnimationFrame(function(){keepScroll(keepY)});
 }
 function loop(ts){
  raf=requestAnimationFrame(loop);
- var dt=Math.min(0.033,lastTs?(ts-lastTs)/1000:0.016);
+ var rawDt=lastTs?(ts-lastTs)/1000:0.016;
+ var dt=Math.min(0.033,rawDt);
  lastTs=ts;
  clouds.forEach(function(cl){cl.x-=cl.v*dt;if(cl.x<-70){cl.x=W+70;cl.y=24+Math.random()*220}});
  particles=particles.filter(function(pt){
   pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=520*dt;pt.life-=dt*1.4;return pt.life>0;
  });
- if(G&&G.state==='playing'&&!(G.mode==='relay'&&NET.role==='guest')){
+ if(G&&(G.state==='playing'||G.state==='countdown')&&!(G.mode==='relay'&&NET.role==='guest')){
   var prevPs=playersOf(G).map(function(pl){return{score:pl.score,stars:pl.stars,passed:pl.passed,hearts:pl.hearts}});
-  stepGame(G,dt);
+  var wasCountdown=G.state==='countdown';
+  stepGame(G,wasCountdown?Math.min(0.25,rawDt):dt); // countdown runs in real time: exactly 3s
+  if(wasCountdown){
+   if(G.state==='countdown'){
+    var cdNow=Math.max(1,Math.ceil(G.countdown==null?3:G.countdown));
+    if(cdNow!==lastCountShown){lastCountShown=cdNow;sfx('click');setStatus('⏱️ Get ready… '+cdNow)}
+   }else if(G.state==='playing'){
+    lastCountShown=0;sfx('flap');
+    setStatus(playersOf(G).length>1?'🏁 GO! Race — dodge, don\'t get dragged back!':G.endless?'♾️ GO! Endless — obstacles keep counting!':'🪽 GO! Dodge the corn cobs and stalks!');
+    syncHud();
+   }
+  }
   playersOf(G).forEach(function(pl,idx){
    var prev=prevPs[idx];if(!prev)return;
    if(pl.passed>prev.passed){syncHud();if(G.endless&&G.state==='playing')setStatus('♾️ '+pl.passed+' obstacles!');else if(pl.passed>=G.goal&&G.state==='playing')setStatus('🧈 Butter ahead — fly into it to WIN!')}
@@ -1094,7 +1134,7 @@ document.addEventListener('keydown',function(e){
  else if(e.code==='KeyP'){togglePause()}
 });
 document.addEventListener('visibilitychange',function(){
- if(document.hidden&&G&&G.state==='playing'&&!(G.mode==='relay'&&NET.role==='guest')){G.state='paused';saveRun();unlockScreen();syncHud();setStatus('⏸️ Paused — tap ▶️ Keep going');if(G.mode==='relay')relayBroadcastState(true)}
+ if(document.hidden&&G&&(G.state==='playing'||G.state==='countdown')&&!(G.mode==='relay'&&NET.role==='guest')){G.pausedFrom=G.state;G.state='paused';saveRun();unlockScreen();syncHud();setStatus('⏸️ Paused — tap ▶️ Keep going');if(G.mode==='relay')relayBroadcastState(true)}
 });
 
 /* ===== 🏁 Friend Room relay — human only, host-authoritative, 💬 chat =====
@@ -1216,6 +1256,8 @@ function relayOnMessage(payload){
    $('overlay').classList.toggle('hidden',!(G.state==='over'||G.state==='won'));
    syncHud();renderChat();
    if((G.state==='over'||G.state==='won')&&NET.endedFor!==G.id){NET.endedFor=G.id;draw();endRun()}
+   else if(G.state==='countdown')setStatus('⏱️ Get ready… '+Math.max(1,Math.ceil(G.countdown==null?3:G.countdown)));
+   else if(G.state==='playing'&&lastCountShown){lastCountShown=0;setStatus('🏁 GO! Race — dodge, don\'t get dragged back!')}
    else if(G.state==='ready')setStatus('🏁 Race ready — tap POP!');
   }
  }
@@ -1247,7 +1289,7 @@ function startRelayRace(){
  G=newGame(prefs.difficulty,null,'relay');
  playersOf(G)[0].name=myRaceName();playersOf(G)[1].name=p2name;
  $('overlay').classList.add('hidden');showGame();syncHud();unlockScreen();startLoop();
- setStatus('🏁 Race! Tap POP — don’t hit the back!');
+ lastCountShown=3;setStatus('⏱️ Get ready… 3');
  relayBroadcastState(true);
 }
 
@@ -1503,7 +1545,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.2.3 -->
+<!-- PopMash Support & Suggest popup v1.2.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1531,7 +1573,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.2.3', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.2.4', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1671,7 +1713,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab stars near the obstacles for +1 extra.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat).", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. Hits and stuck-behind slow you and drag you back — hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob or stalk costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab stars near the obstacles for +1 extra.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat).", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. Hits and stuck-behind slow you and drag you back — hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob or stalk costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}

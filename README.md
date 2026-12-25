@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.2.3 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.2.4 — LIVE https://kernalpop.pages.dev/
+
+**v1.2.4:** ⏱️ 3-second get-ready countdown (3·2·1, big on the board) after hitting Play / Play again / New / Resume / race start — kernal hovers, taps don't skip it, auto-pop at GO so nobody drops; resume mid-run counts down frozen then resumes saved velocity; pause/tab-switch freezes the countdown; friend-room host broadcasts it so both racers count together. Embedded narration predates the countdown line.
 
 **v1.2.3:** Launch build (Gregory Dec 24, 2026) — SVG logo/icon/OG wrappers for hosting.
 
