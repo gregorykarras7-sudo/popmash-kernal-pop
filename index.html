@@ -34,7 +34,7 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 .hometabs{display:flex;gap:8px;justify-content:center;margin:2px auto 16px;max-width:520px}
 .hometab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:17px;padding:13px 8px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
 .hometab.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
-#status{font-size:19px;font-weight:800;text-align:center;min-height:28px;margin:6px 0}
+#status{font-size:19px;font-weight:800;text-align:center;min-height:56px;margin:6px 0;display:flex;align-items:center;justify-content:center;line-height:1.25}
 .scorebar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px;margin:8px auto}
 .pill{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
 .pill.gold{color:var(--gold);border-color:var(--gold)}
@@ -45,7 +45,7 @@ canvas#board{display:block;width:100%;aspect-ratio:3/4;border-radius:18px;border
 #overlay h2{font-size:34px;color:var(--gold)}#overlay p{font-weight:700}
 .ctlbar{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px auto 2px;flex-wrap:wrap}
 .ctlbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);touch-action:manipulation}
-#ctlPause{min-width:152px}#ctlLock{min-width:176px}
+#ctlPause{width:152px;white-space:nowrap}#ctlLock{width:216px;white-space:nowrap}
 .ctlbtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold))}
 .sizebar{display:flex;align-items:center;gap:10px;max-width:520px;margin:10px auto 4px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.3)}
 .sizebar label{font-weight:900;font-size:15px;color:var(--muted);white-space:nowrap}.sizebar label b{color:var(--gold)}
@@ -84,6 +84,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 .patbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
 .patbtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold))}
 #preview{display:block;margin:6px auto;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#1b2370,#10164a)}
+@media (max-width:420px){#ctlLock{width:196px;padding:10px 8px;font-size:14px}#ctlPause{width:132px;padding:10px 8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#burst span,#gameLogo{animation:none}}
 </style></head><body>
 <nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=kernalpop-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
@@ -254,12 +255,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.1</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.1';
+var APP_VERSION='v1.3.2';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -1164,14 +1165,25 @@ function unlockScreen(){
  var b=$('ctlLock');if(b){b.textContent='🔓 Screen lock';b.classList.remove('sel')}
  try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}
 }
+var lockKeepY=null;
+function restoreLockScroll(y){
+ keepScroll(y);
+ if(window.requestAnimationFrame)requestAnimationFrame(function(){keepScroll(y)});
+ setTimeout(function(){keepScroll(y)},60);
+ setTimeout(function(){keepScroll(y)},180);
+}
+/* Capture scroll on pointerdown, BEFORE the tap focuses the button and the
+   browser scrolls it into view (that focus-scroll was the jolt up; capturing
+   in click was too late). preventDefault stops the focus itself; click still fires. */
+$('ctlLock').addEventListener('pointerdown',function(e){lockKeepY=window.scrollY;e.preventDefault()});
 $('ctlLock').addEventListener('click',function(){
- var keepY=window.scrollY;this.blur();
- if(!screenLocked){lockScreen();setStatus('🔒 Screen locked — stable gameplay');keepScroll(keepY);return}
+ var keepY=(lockKeepY==null?window.scrollY:lockKeepY);lockKeepY=null;this.blur();
+ if(!screenLocked){lockScreen();setStatus('🔒 Screen locked — stable gameplay');restoreLockScroll(keepY);return}
  var now=Date.now();
  if(now-unlockArm<500){unlockScreen();setStatus('🔓 Screen can move')}
  else{unlockArm=now;$('ctlLock').textContent='🔒 Tap again to unlock';setStatus('🔒 Double-tap to unlock — so you don\'t hit it by accident');
   setTimeout(function(){if(screenLocked&&Date.now()-unlockArm>=500)$('ctlLock').textContent='🔒 Screen locked'},550)}
- keepScroll(keepY);
+ restoreLockScroll(keepY);
 });
 function applySize(){
  var v=Math.max(55,Math.min(150,prefs.size|0||100));
@@ -1725,7 +1737,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.1 -->
+<!-- PopMash Support & Suggest popup v1.3.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1753,7 +1765,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.1', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.3.2', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

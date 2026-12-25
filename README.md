@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.3.1 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.2 — LIVE https://kernalpop.pages.dev/
+
+**v1.3.2:** 🔒 **Screen-lock jolt fix** (Gregory Dec 25, 2026) — tapping Screen lock no longer jolts the page up: scroll position is captured on pointerdown before the browser focus-scrolls the button (and focus is prevented), then restored sync + rAF + timers; status line reserves two lines so lock/unlock text can't grow/shrink and shove the board; Lock/Pause buttons are fixed-width nowrap so label changes never wrap the row.
 
 **v1.3.1:** 🌟🌿 **+1 star and stalk counters** (Gregory Dec 25, 2026) — pills above the board and a counter line on the board itself track 🌟 +1 stars collected and 🌿 stalks passed, solo/endless and per-racer (P1/P2) in races; end screen shows both counts. Stalks are counted when you pass one (floor or ceiling); old saved runs resume with the stalk count starting from where the save left it.
 **v1.3.0:** 🏆 A trophy now sits **underneath each difficulty you've beaten** (Gregory Dec 25, 2026) — beat Easy, Medium or Hard solo (reach the 🧈 butter) and a 🏆 appears under that setting on the home screen, saved on the device with the existing wins record (same record that unlocks Endless, so trophies already earned show right away). How to Play notes it.
