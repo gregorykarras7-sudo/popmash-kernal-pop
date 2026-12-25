@@ -1,4 +1,4 @@
-const CACHE="kernalpop-v1.2.6";
+const CACHE="kernalpop-v1.2.7";
 const ASSETS=["./","./index.html","./manifest.json","./logo.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
