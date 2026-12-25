@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.2.9 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.0 — LIVE https://kernalpop.pages.dev/
+
+**v1.3.0:** 🏆 A trophy now sits **underneath each difficulty you've beaten** (Gregory Dec 25, 2026) — beat Easy, Medium or Hard solo (reach the 🧈 butter) and a 🏆 appears under that setting on the home screen, saved on the device with the existing wins record (same record that unlocks Endless, so trophies already earned show right away). How to Play notes it.
 
 **v1.2.9:** ❤️👆 Race heart pickups are now a drawn heart shape (glossy red heart, white outline, pulsing) — no pink bubble behind an emoji, which read as red floating bubbles on Gregory's phone (Dec 25, 2026). The 3·2·1 counter now **waits**: Play / Play again / Resume / race start land on a pulsing **👆 Tap to start!** screen (world frozen, no timer) and the countdown only proceeds after a tap/click/Space/POP (friend room: either racer's tap starts it, host broadcasts). Embedded narration predates this line.
 

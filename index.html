@@ -28,6 +28,8 @@ footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{
 .modebtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:17px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);transition:transform .15s,box-shadow .15s}
 .modebtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
 .modebtn small{display:block;font-size:12px;font-weight:700;margin-top:3px}.modebtn:active{transform:scale(.96)}
+.diffcol{flex:1;display:flex;flex-direction:column;min-width:0}.diffcol .modebtn{flex:none;width:100%}
+.beatenTrophy{display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1.15;margin-top:3px;min-height:0}.beatenTrophy:empty{display:none}
 .lbl{font-weight:900;color:var(--muted);margin-top:12px;font-size:14px;letter-spacing:.5px}
 .hometabs{display:flex;gap:8px;justify-content:center;margin:2px auto 16px;max-width:520px}
 .hometab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:17px;padding:13px 8px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
@@ -105,9 +107,9 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 </div>
 <div class="lbl">DIFFICULTY</div>
 <div class="modes" role="group" aria-label="Difficulty">
-<button class="modebtn" data-difficulty="easy">😌 EASY<small>❤️❤️❤️ · 🧈 10 obstacles · small</small></button>
-<button class="modebtn" data-difficulty="medium">🪽 MEDIUM<small>❤️❤️ · 🧈 15 obstacles · classic pop</small></button>
-<button class="modebtn" data-difficulty="hard">🚀 HARD<small>❤️ · 🧈 20 obstacles · big + fast</small></button>
+<div class="diffcol"><button class="modebtn" data-difficulty="easy">😌 EASY<small>❤️❤️❤️ · 🧈 10 obstacles · small</small></button><div class="beatenTrophy" data-trophy="easy"></div></div>
+<div class="diffcol"><button class="modebtn" data-difficulty="medium">🪽 MEDIUM<small>❤️❤️ · 🧈 15 obstacles · classic pop</small></button><div class="beatenTrophy" data-trophy="medium"></div></div>
+<div class="diffcol"><button class="modebtn" data-difficulty="hard">🚀 HARD<small>❤️ · 🧈 20 obstacles · big + fast</small></button><div class="beatenTrophy" data-trophy="hard"></div></div>
 </div>
 <div class="racebox" id="endlessBox">
 <div class="lbl" style="margin-top:0">♾️ ENDLESS MODE</div>
@@ -152,7 +154,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
 <li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 <b>Butter Boost</b> (small butter) falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
-<li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty.</li>
+<li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty. A 🏆 appears under each difficulty you've beaten.</li>
 <li>🥉 Bronze at 10 · 🥈 Silver at 25 · 🥇 Gold at 50.</li>
 <li>🔒 Lock screen button for stable gameplay. Double-tap to unlock.</li>
 <li>📐 Screen size slider at the top — 55% to 150%. Lock it so it stays.</li>
@@ -250,12 +252,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.9</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.0</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.9';
+var APP_VERSION='v1.3.0';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -847,6 +849,12 @@ function drawPreview(){
 function syncHome(){
  document.querySelectorAll('[data-difficulty]').forEach(function(b){
   b.classList.toggle('sel',b.getAttribute('data-difficulty')===prefs.difficulty);
+ });
+ document.querySelectorAll('[data-trophy]').forEach(function(t){
+  var d=t.getAttribute('data-trophy'),beaten=!!wins[d];
+  t.textContent=beaten?'🏆':'';
+  if(beaten){t.setAttribute('role','img');t.setAttribute('aria-label',DIFFS[d].label+' beaten');t.title=DIFFS[d].label+' beaten!'}
+  else{t.removeAttribute('role');t.removeAttribute('aria-label');t.removeAttribute('title')}
  });
  document.querySelectorAll('[data-race]').forEach(function(b){
   b.classList.toggle('sel',b.getAttribute('data-race')===prefs.race);
@@ -1705,7 +1713,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.2.9 -->
+<!-- PopMash Support & Suggest popup v1.3.0 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1733,7 +1741,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.2.9', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.3.0', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
