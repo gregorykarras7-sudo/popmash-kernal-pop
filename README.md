@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.2.4 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.2.5 — LIVE https://kernalpop.pages.dev/
+
+**v1.2.5:** 🌟 More stars to gather (Gregory Dec 24, 2026) — main star chance 38% → 75% per obstacle, plus a 45% second star in a row offset after the obstacle (~3× the stars; each still +1 extra). Copy updated in intro/How to/welcome.
 
 **v1.2.4:** ⏱️ 3-second get-ready countdown (3·2·1, big on the board) after hitting Play / Play again / New / Resume / race start — kernal hovers, taps don't skip it, auto-pop at GO so nobody drops; resume mid-run counts down frozen then resumes saved velocity; pause/tab-switch freezes the countdown; friend-room host broadcasts it so both racers count together. Embedded narration predates the countdown line.
 

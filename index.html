@@ -93,7 +93,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button class="hometab" id="tabCustomize" type="button" role="tab" aria-selected="false" data-home-tab="customize">🎨 Customize Popper</button>
 </div>
 <div id="panelPlay" role="tabpanel">
-<p class="muted"><b>Tap, click, or press Space</b> — every tap pops the popcorn kernal up to jump over and dodge 🌽 falling raw corn cobs and 🌿 random-sized corn stalks — some grow up from the floor, some hang down from the ceiling. Get past every obstacle to reach the <b>🧈 butter at the end</b> and win! Each obstacle is <b>+1</b>, grab a 🌟 star for <b>+1 extra</b>. Or race in <b>🏁 2 Player</b> below! Beat Easy, Medium and Hard to unlock <b>♾️ Endless</b> — no butter, obstacles just keep counting!</p>
+<p class="muted"><b>Tap, click, or press Space</b> — every tap pops the popcorn kernal up to jump over and dodge 🌽 falling raw corn cobs and 🌿 random-sized corn stalks — some grow up from the floor, some hang down from the ceiling. Get past every obstacle to reach the <b>🧈 butter at the end</b> and win! Each obstacle is <b>+1</b>, grab 🌟 stars for <b>+1 extra each</b>. Or race in <b>🏁 2 Player</b> below! Beat Easy, Medium and Hard to unlock <b>♾️ Endless</b> — no butter, obstacles just keep counting!</p>
 <div class="legend" aria-label="Scoring legend">
 <span class="li eat">🌽🌿 Dodge obstacle <b>+1</b></span>
 <span class="li bonus">🌟 Star <b>+1 extra</b></span>
@@ -144,7 +144,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <p style="margin-top:10px"><b>How to play Kernal Pop</b></p>
 <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
 <li>Hit Play and get ready — <b>3 · 2 · 1</b> countdown, then tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
-<li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near some for +1 extra.</li>
+<li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
@@ -244,12 +244,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.4</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.5</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.4';
+var APP_VERSION='v1.2.5';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -264,7 +264,7 @@ function newObstacle(x,difficulty,rng){
  rng=rng||Math.random;
  var d=DIFFS[difficulty],r=d.radius,roll=rng();
  var kind=roll<0.4?'corn':'stalk';
- var o={x:x,r:r,kind:kind,scored:false,scoredBy:[false,false],hitBy:[false,false],star:rng()<0.38,starGot:false,phase:rng()*6.28};
+ var o={x:x,r:r,kind:kind,scored:false,scoredBy:[false,false],hitBy:[false,false],star:rng()<0.75,starGot:false,star2:rng()<0.45,star2Got:false,phase:rng()*6.28};
  if(kind==='corn'){ // 🌽 raw corn falls as it approaches
   o.y=64+rng()*110;o.fallFactor=0.85+rng()*0.4;o.vy=d.fall*o.fallFactor;o.halfW=r;
   o.starY=Math.max(54,Math.min(H-GROUND-54,o.y+150));
@@ -275,6 +275,7 @@ function newObstacle(x,difficulty,rng){
   o.y=o.side==='top'?o.len:H-GROUND-o.len; // y = the stalk tip
   o.starY=o.side==='top'?Math.min(H-GROUND-54,o.len+62):Math.max(54,H-GROUND-o.len-62);
  }
+ o.star2Y=Math.max(54,Math.min(H-GROUND-54,o.starY+(rng()<0.5?-48:48))); // 🌟 second star in a row, offset arc (Gregory Dec 24: more stars)
  return o;
 }
 var BACK_X=BIRD_R+2; // hit the back of the screen = fail (race)
@@ -402,6 +403,10 @@ function stepGame(g,dt,rng){
    if(p.star&&!p.starGot){
     var dx=pl.x-p.x,dy=pl.y-p.starY;
     if(dx*dx+dy*dy<(BIRD_R+15)*(BIRD_R+15)){p.starGot=true;pl.stars++;pl.score++}
+   }
+   if(p.star2&&!p.star2Got){
+    var dx2=pl.x-(p.x+96),dy2=pl.y-(p.star2Y==null?p.starY:p.star2Y);
+    if(dx2*dx2+dy2*dy2<(BIRD_R+15)*(BIRD_R+15)){p.star2Got=true;pl.stars++;pl.score++}
    }
    var hit=obstacleHit(pl,p),blocking=race&&obstacleBlocking(pl,p);
    if(race&&(hit||blocking)){
@@ -636,6 +641,7 @@ function draw(){
   G.obstacles.forEach(function(p){
    drawObstacle(c,p,G.t);
    if(p.star&&!p.starGot)drawStar(c,p.x,p.starY,15,Math.sin(G.t*4)*0.25);
+    if(p.star2&&!p.star2Got)drawStar(c,p.x+96,p.star2Y==null?p.starY:p.star2Y,12,Math.sin(G.t*4+1)*0.25);
   });
   if(G.butter&&G.butter.x>-90&&G.butter.x<W+110)drawButter(c,G.butter.x,G.butter.y,G.t);
  }
@@ -1545,7 +1551,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.2.4 -->
+<!-- PopMash Support & Suggest popup v1.2.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1573,7 +1579,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.2.4', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.2.5', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1713,7 +1719,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab stars near the obstacles for +1 extra.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat).", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. Hits and stuck-behind slow you and drag you back — hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob or stalk costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab the stars near most obstacles — sometimes two in a row — for +1 extra each.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat).", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. Hits and stuck-behind slow you and drag you back — hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob or stalk costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
