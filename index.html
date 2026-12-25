@@ -149,7 +149,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <p style="margin-top:10px"><b>How to play Kernal Pop</b></p>
 <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
 <li>Hit Play, then <b>👆 Tap to start</b> — the <b>3 · 2 · 1</b> countdown waits for your tap, then proceeds. After that, tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
-<li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each.</li>
+<li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each. The counters above the board track your 🌟 +1 stars and 🌿 stalks passed.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
@@ -200,6 +200,8 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="pill" id="bestPill">🏆 Best 0</span>
 <span class="pill" id="diffPill">🪽 Medium</span>
 <span class="pill gold" id="butterPill">🧈 0/15 obstacles</span>
+<span class="pill" id="starPill" aria-label="Plus 1 stars collected">🌟 +1 × 0</span>
+<span class="pill" id="stalkPill" aria-label="Stalks passed">🌿 Stalks 0</span>
 </div>
 <div id="boardWrap">
 <canvas id="board" width="420" height="560" aria-label="Kernal Pop game board. Tap to pop up."></canvas>
@@ -252,12 +254,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.0</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.0';
+var APP_VERSION='v1.3.1';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -290,7 +292,7 @@ var BACK_X=BIRD_R+2; // hit the back of the screen = fail (race)
 function makePlayer(i,difficulty,mode){
  var homeX=mode==='solo'?BIRD_X:(i===0?138:104);
  return{name:i===0?'P1':(mode==='bot'?'🤖 Bot':'P2'),x:homeX,homeX:homeX,y:i===0?H/2-70:H/2+20,vy:0,rot:0,
-  score:0,stars:0,passed:0,hearts:DIFFS[difficulty].hearts,maxHearts:DIFFS[difficulty].hearts,
+  score:0,stars:0,passed:0,stalksPassed:0,hearts:DIFFS[difficulty].hearts,maxHearts:DIFFS[difficulty].hearts,
   invuln:0,slow:0,stuck:false,alive:true,cause:'',lastHit:'',flaps:0,botThink:0,heartsCollected:0,buttersCollected:0};
 }
 function newGame(difficulty,rng,mode,endless){
@@ -298,7 +300,7 @@ function newGame(difficulty,rng,mode,endless){
  var count=mode==='solo'?1:2,players=[];
  for(var i=0;i<count;i++)players.push(makePlayer(i,difficulty,mode));
  return{difficulty:difficulty,mode:mode,playersCount:count,players:players,winner:-1,
-  score:0,stars:0,y:players[0].y,vy:0,rot:0,state:'ready',countdown:3,countdownFresh:true,
+  score:0,stars:0,stalksPassed:0,y:players[0].y,vy:0,rot:0,state:'ready',countdown:3,countdownFresh:true,
   obstacles:[newObstacle(W+150,difficulty,rng)],obstaclesSpawned:1,obstaclesPassed:0,
   goal:endless?0:DIFFS[difficulty].goal,endless:endless,hearts:players[0].hearts,maxHearts:players[0].maxHearts,invuln:0,lastHit:'',butter:null,t:0,flaps:0,pickups:[],leaves:[],butters:[],heartTimer:count>1?5+rng()*4:999,leafTimer:count>1?2.4+rng()*1.4:999,butterTimer:count>1?9+rng()*8:999,
   id:'kernalpop:'+Date.now()+':'+Math.floor(Math.random()*1e6),lbRecorded:false,cause:''};
@@ -306,7 +308,7 @@ function newGame(difficulty,rng,mode,endless){
 function playersOf(g){
  if(!g.players||!g.players.length){
   var pl=makePlayer(0,g.difficulty,'solo');
-  pl.y=g.y==null?pl.y:g.y;pl.vy=g.vy||0;pl.score=g.score||0;pl.stars=g.stars||0;pl.passed=g.obstaclesPassed||0;
+  pl.y=g.y==null?pl.y:g.y;pl.vy=g.vy||0;pl.score=g.score||0;pl.stars=g.stars||0;pl.passed=g.obstaclesPassed||0;pl.stalksPassed=g.stalksPassed||0;
   pl.hearts=g.hearts==null?pl.hearts:g.hearts;pl.maxHearts=g.maxHearts||pl.maxHearts;pl.invuln=g.invuln||0;
   g.players=[pl];g.mode='solo';g.playersCount=1;
  }
@@ -315,7 +317,7 @@ function playersOf(g){
 function syncLegacy(g){
  var ps=playersOf(g),p=ps[0];
  g.score=Math.max.apply(null,ps.map(function(x){return x.score||0}));
- g.stars=p.stars||0;g.y=p.y;g.vy=p.vy;g.rot=p.rot;g.hearts=p.hearts;g.maxHearts=p.maxHearts;g.invuln=p.invuln||0;
+ g.stars=p.stars||0;g.stalksPassed=p.stalksPassed||0;g.y=p.y;g.vy=p.vy;g.rot=p.rot;g.hearts=p.hearts;g.maxHearts=p.maxHearts;g.invuln=p.invuln||0;
  g.obstaclesPassed=Math.max.apply(null,ps.map(function(x){return x.passed||0}));
  g.flaps=ps.reduce(function(a,x){return a+(x.flaps||0)},0);
 }
@@ -457,7 +459,7 @@ function stepGame(g,dt,rng){
    if(!p.scoredBy)p.scoredBy=[!!p.scored,false];
    if(!p.hitBy)p.hitBy=[!!p.hitDone,false];
    if(!p.scoredBy[j]&&p.x+(p.halfW||p.r)<pl.x-BIRD_R){
-    p.scoredBy[j]=true;if(j===0)p.scored=true;pl.score++;pl.passed++;
+    p.scoredBy[j]=true;if(j===0)p.scored=true;pl.score++;pl.passed++;if(p.kind==='stalk')pl.stalksPassed=(pl.stalksPassed||0)+1;
    }
    if(p.star&&!p.starGot){
     var dx=pl.x-p.x,dy=pl.y-p.starY;
@@ -808,6 +810,9 @@ function draw(){
    c.font='900 19px system-ui,sans-serif';c.lineWidth=5;
    var rprog='🧈 P1 '+ps[0].passed+'/'+G.goal+' · P2 '+ps[1].passed+'/'+G.goal;
    c.strokeText(rprog,W/2,90);c.fillStyle='#ffd93c';c.fillText(rprog,W/2,90);
+   c.font='900 16px system-ui,sans-serif';
+   var rcnt='🌟 +1 P1 × '+(ps[0].stars||0)+' · P2 × '+(ps[1].stars||0)+'   🌿 P1 '+(ps[0].stalksPassed||0)+' · P2 '+(ps[1].stalksPassed||0);
+   c.strokeText(rcnt,W/2,114);c.fillStyle='#fff';c.fillText(rcnt,W/2,114);
   }else{
    c.font='900 58px system-ui,sans-serif';
    c.strokeText(String(G.score),W/2,78);c.fillStyle='#fff';c.fillText(String(G.score),W/2,78);
@@ -816,6 +821,9 @@ function draw(){
    c.strokeText(prog,W/2,104);c.fillStyle='#ffd93c';c.fillText(prog,W/2,104);
    var maxH2=G.maxHearts||DIFFS[G.difficulty].hearts,curH2=G.hearts==null?maxH2:G.hearts;
    c.font='900 20px system-ui,sans-serif';c.fillText('❤️'.repeat(Math.max(0,curH2))+'🖤'.repeat(Math.max(0,maxH2-curH2)),W/2,130);
+   c.font='900 17px system-ui,sans-serif';
+   var scnt='🌟 +1 × '+(ps[0].stars||0)+'   🌿 Stalks '+(ps[0].stalksPassed||0);
+   c.strokeText(scnt,W/2,154);c.fillStyle='#fff';c.fillText(scnt,W/2,154);
   }
   if(G.state==='countdown'){
    var cdN=Math.max(1,Math.ceil(G.countdown==null?3:G.countdown));
@@ -893,10 +901,14 @@ function syncHud(){
   $('scorePill').textContent='P1 ⭐'+ps[0].score+' · P2 ⭐'+ps[1].score;
   $('heartPill').textContent='P1 '+heartsText(ps[0])+' · P2 '+heartsText(ps[1]);
   $('butterPill').textContent='🧈 P1 '+ps[0].passed+'/'+G.goal+' · P2 '+ps[1].passed+'/'+G.goal;
+  $('starPill').textContent='🌟 +1 P1 × '+(ps[0].stars||0)+' · P2 × '+(ps[1].stars||0);
+  $('stalkPill').textContent='🌿 Stalks P1 '+(ps[0].stalksPassed||0)+' · P2 '+(ps[1].stalksPassed||0);
  }else{
   $('scorePill').textContent='⭐ '+G.score;
   $('heartPill').textContent=heartsText(ps[0]);
   $('butterPill').textContent=G.endless?'♾️ '+(G.obstaclesPassed||0)+' obstacles':'🧈 '+(G.obstaclesPassed||0)+'/'+G.goal+' obstacles';
+  $('starPill').textContent='🌟 +1 × '+(ps[0].stars||0);
+  $('stalkPill').textContent='🌿 Stalks '+(ps[0].stalksPassed||0);
  }
  $('bestPill').textContent='🏆 Best '+(G.endless?best[endlessBestKey(G.difficulty)]:best[G.difficulty]);
  $('diffPill').textContent=DIFFS[G.difficulty].label+(G.endless?' ♾️':'');
@@ -1039,7 +1051,7 @@ function endRun(){
  }
  var medal=medalFor(G.score);
  $('ovTitle').textContent=G.endless?'♾️ Endless run over!':won?'🧈🏆 You reached the butter!':(G.cause==='ground'?'💥 You hit the ground!':G.cause==='stalk-bottom'?'💥 You hit a floor stalk!':(G.cause==='stalk-top'||G.cause==='stalk')?'💥 You hit a ceiling stalk!':'💥 You hit a falling corn cob!');
- $('ovText').innerHTML='⭐ Score <b>'+G.score+'</b>'+(G.stars?' (🌟 ×'+G.stars+')':'')+
+ $('ovText').innerHTML='⭐ Score <b>'+G.score+'</b>'+'<br>🌟 +1 stars × '+(G.stars||0)+' · 🌿 Stalks passed '+(G.stalksPassed||0)+
   (G.endless?'<br>♾️ Obstacles passed: <b>'+(G.obstaclesPassed||0)+'</b>':'')+
   '<br>🏆 '+(G.endless?'Endless best':'Best')+' on '+DIFFS[G.difficulty].label+': <b>'+best[bestKey]+'</b>'+
   (isBest&&G.score>0?'<br>🎉 New '+(G.endless?'high score':'best')+'!':'')+
@@ -1713,7 +1725,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.0 -->
+<!-- PopMash Support & Suggest popup v1.3.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1741,7 +1753,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.0', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.3.1', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
