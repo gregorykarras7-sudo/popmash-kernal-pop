@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.2.8 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.2.9 — LIVE https://kernalpop.pages.dev/
+
+**v1.2.9:** ❤️👆 Race heart pickups are now a drawn heart shape (glossy red heart, white outline, pulsing) — no pink bubble behind an emoji, which read as red floating bubbles on Gregory's phone (Dec 25, 2026). The 3·2·1 counter now **waits**: Play / Play again / Resume / race start land on a pulsing **👆 Tap to start!** screen (world frozen, no timer) and the countdown only proceeds after a tap/click/Space/POP (friend room: either racer's tap starts it, host broadcasts). Embedded narration predates this line.
 
 **v1.2.8:** 🧈 The rare fast-falling small butter power-up is named **Butter Boost** (Gregory Dec 24, 2026) — name used in race info, How to Play, welcome, legend title/aria label (legend stays symbol-only 🧈), catch status (“🧈 Butter Boost! +1 ⭐”) and manifest.
 
