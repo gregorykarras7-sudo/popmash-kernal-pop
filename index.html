@@ -98,6 +98,9 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li eat">🌽🌿 Dodge obstacle <b>+1</b></span>
 <span class="li bonus">🌟 Star <b>+1 extra</b></span>
 <span class="li hurt">💥 Hit obstacle <b>−1 ❤️</b></span>
+<span class="li bonus">🏁 Race ❤️ heart <b>+1 health</b></span>
+<span class="li hurt">🏁 Race 🍃 dodge leaves <b>−1 ❤️</b></span>
+<span class="li bonus">🏁 Race 🧈 rare small butter <b>boost</b></span>
 <span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
 </div>
 <div class="lbl">DIFFICULTY</div>
@@ -121,7 +124,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button class="modebtn" type="button" data-race="human">👥 Human<small>same screen</small></button>
 <button class="modebtn" type="button" data-race="relay">🔗 Friend Room<small>human only · chat</small></button>
 </div>
-<p class="muted" id="raceInfo">Solo: reach the butter. Race: hearts still count — hits and getting stuck behind obstacles slow you down and drag you back. Hit the back of the screen and you fail!</p>
+<p class="muted" id="raceInfo">Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 small butter falls fast — catch it for a boost! Hits slow you down; hit the back of the screen and you fail!</p>
 <div id="relayPanel" class="hidden">
 <div class="row"><input id="raceName" maxlength="16" placeholder="Your name" aria-label="Your name"><button class="btn small" type="button" id="btnCreateRoom">🔗 Create room &amp; share link</button></div>
 <div class="row"><input id="roomCodeIn" maxlength="6" placeholder="CODE" aria-label="Room code"><button class="btn small ghost" type="button" id="btnJoinRoom">Join room</button></div>
@@ -148,7 +151,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
-<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Hitting an obstacle costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
+<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 small butter falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
 <li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty.</li>
 <li>🥉 Bronze at 10 · 🥈 Silver at 25 · 🥇 Gold at 50.</li>
 <li>🔒 Lock screen button for stable gameplay. Double-tap to unlock.</li>
@@ -217,6 +220,9 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li bonus">🌟 Star <b>+1 extra</b></span>
 <span class="li hurt">💥 Hit obstacle <b>−1 ❤️</b></span>
 <span class="li hurt">🏁 Race: back of screen = <b>FAIL</b></span>
+<span class="li bonus">❤️ Race heart <b>+1 health</b></span>
+<span class="li hurt">🍃 Dodge leaves <b>−1 ❤️</b></span>
+<span class="li bonus">🧈 Rare small butter <b>boost</b></span>
 <span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
 </div>
 <div class="popbtns hidden" id="twoPlayerControls">
@@ -244,19 +250,19 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.5</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.2.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.2.5';
+var APP_VERSION='v1.2.6';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
 var DIFFS={
- easy:{label:'😌 Easy',radius:34,speed:128,goal:10,hearts:3,fall:42,stalkMin:130,stalkMax:240},
- medium:{label:'🪽 Medium',radius:40,speed:158,goal:15,hearts:2,fall:60,stalkMin:150,stalkMax:282},
- hard:{label:'🚀 Hard',radius:46,speed:188,goal:20,hearts:1,fall:80,stalkMin:170,stalkMax:316}
+ easy:{label:'😌 Easy',radius:34,speed:128,goal:10,hearts:3,fall:42,stalkMin:130,stalkMax:240,leafEvery:[3.4,5.2],leafSpeed:250},
+ medium:{label:'🪽 Medium',radius:40,speed:158,goal:15,hearts:2,fall:60,stalkMin:150,stalkMax:282,leafEvery:[2.4,3.8],leafSpeed:320},
+ hard:{label:'🚀 Hard',radius:46,speed:188,goal:20,hearts:1,fall:80,stalkMin:170,stalkMax:316,leafEvery:[1.5,2.6],leafSpeed:395}
 };
 var GRAV=1420,FLAP=-452,MAXFALL=640;
 function medalFor(score){return score>=50?'🥇 Gold':score>=25?'🥈 Silver':score>=10?'🥉 Bronze':''}
@@ -283,7 +289,7 @@ function makePlayer(i,difficulty,mode){
  var homeX=mode==='solo'?BIRD_X:(i===0?138:104);
  return{name:i===0?'P1':(mode==='bot'?'🤖 Bot':'P2'),x:homeX,homeX:homeX,y:i===0?H/2-70:H/2+20,vy:0,rot:0,
   score:0,stars:0,passed:0,hearts:DIFFS[difficulty].hearts,maxHearts:DIFFS[difficulty].hearts,
-  invuln:0,slow:0,stuck:false,alive:true,cause:'',lastHit:'',flaps:0,botThink:0};
+  invuln:0,slow:0,stuck:false,alive:true,cause:'',lastHit:'',flaps:0,botThink:0,heartsCollected:0,buttersCollected:0};
 }
 function newGame(difficulty,rng,mode,endless){
  rng=rng||Math.random;mode=mode||'solo';endless=!!endless&&mode==='solo';
@@ -292,7 +298,7 @@ function newGame(difficulty,rng,mode,endless){
  return{difficulty:difficulty,mode:mode,playersCount:count,players:players,winner:-1,
   score:0,stars:0,y:players[0].y,vy:0,rot:0,state:'countdown',countdown:3,countdownFresh:true,
   obstacles:[newObstacle(W+150,difficulty,rng)],obstaclesSpawned:1,obstaclesPassed:0,
-  goal:endless?0:DIFFS[difficulty].goal,endless:endless,hearts:players[0].hearts,maxHearts:players[0].maxHearts,invuln:0,lastHit:'',butter:null,t:0,flaps:0,
+  goal:endless?0:DIFFS[difficulty].goal,endless:endless,hearts:players[0].hearts,maxHearts:players[0].maxHearts,invuln:0,lastHit:'',butter:null,t:0,flaps:0,pickups:[],leaves:[],butters:[],heartTimer:count>1?5+rng()*4:999,leafTimer:count>1?2.4+rng()*1.4:999,butterTimer:count>1?9+rng()*8:999,
   id:'kernalpop:'+Date.now()+':'+Math.floor(Math.random()*1e6),lbRecorded:false,cause:''};
 }
 function playersOf(g){
@@ -336,6 +342,13 @@ function botStep(g,pl,dt){
   if(next.kind==='stalk')target=next.side==='bottom'?H-GROUND-next.len-72:next.len+72;
   else target=next.y+(pl.y<next.y?-92:92);
  }
+ var hurtHeart=null,nearLeaf=null;
+ (g.pickups||[]).forEach(function(h){if(h.x>pl.x&&h.x<pl.x+280&&(!hurtHeart||h.x<hurtHeart.x))hurtHeart=h});
+ (g.leaves||[]).forEach(function(l){if(l.x>pl.x&&l.x<pl.x+200&&Math.abs(l.y-pl.y)<100&&(!nearLeaf||l.x<nearLeaf.x))nearLeaf=l});
+ var nearButter=null;(g.butters||[]).forEach(function(b){if(b.x>pl.x-30&&b.x<pl.x+240&&(!nearButter||b.x<nearButter.x))nearButter=b});
+ if(nearButter)target=nearButter.y;
+ if(pl.hearts<DIFFS[g.difficulty].hearts&&hurtHeart)target=hurtHeart.y;
+ if(nearLeaf)target=nearLeaf.y+(pl.y<nearLeaf.y?-112:112);
  target=Math.max(58,Math.min(H-GROUND-58,target));
  var mistake=g.difficulty==='hard'?0.01:g.difficulty==='medium'?0.03:0.06;
  if(pl.y+pl.vy*0.12>target+4&&pl.vy>-40&&Math.random()>mistake){pl.vy=FLAP;pl.flaps++}
@@ -360,6 +373,44 @@ function obstacleBlocking(pl,p){ // stuck behind it: in its path, just behind th
  var dx=p.x-pl.x,dy=Math.abs(pl.y-p.y);
  return dx>0&&dx<p.r+BIRD_R+26&&dy<p.r+BIRD_R;
 }
+function nextHeartDelay(rng){return 6.5+rng()*5}
+function nextLeafDelay(g,rng){var d=DIFFS[g.difficulty];return (d.leafEvery[0]+rng()*(d.leafEvery[1]-d.leafEvery[0]))*(1-0.25*progressOf(g))}
+function updateRaceExtras(g,dt,rng){
+ if(playersOf(g).length<2)return;
+ if(!Array.isArray(g.pickups))g.pickups=[];
+ if(!Array.isArray(g.leaves))g.leaves=[];
+ if(!Array.isArray(g.butters))g.butters=[];
+ if(g.heartTimer==null)g.heartTimer=5+rng()*4;
+ if(g.leafTimer==null)g.leafTimer=2.4+rng()*1.4;
+ if(g.butterTimer==null)g.butterTimer=9+rng()*8;
+ g.pickups.forEach(function(h){h.x-=(speedOf(g)+35)*dt;h.y+=Math.sin(g.t*3+h.phase)*12*dt});
+ g.pickups=g.pickups.filter(function(h){return !h.got&&h.x>-50});
+ g.leaves.forEach(function(l){l.x+=l.vx*dt;l.y+=l.vy*dt+Math.sin(g.t*7+l.phase)*26*dt;l.rot+=l.spin*dt});
+ g.leaves=g.leaves.filter(function(l){return !l.got&&l.x>-50&&l.y>-50&&l.y<H-GROUND+30});
+ g.butters.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.spin*dt}); // rare 🧈 small butter falls fast
+ g.butters=g.butters.filter(function(b){return !b.got&&b.x>-50&&b.y<H-GROUND+36});
+ g.heartTimer-=dt;
+ if(g.heartTimer<=0){
+  if(g.pickups.length<2)g.pickups.push({kind:'heart',x:W+36,y:76+rng()*(H-GROUND-152),phase:rng()*6.28,got:false});
+  g.heartTimer=nextHeartDelay(rng);
+ }
+ g.butterTimer-=dt;
+ if(g.butterTimer<=0){
+  if(!g.butters.length)g.butters.push({kind:'small-butter',x:190+rng()*205,y:-28,vx:-(70+rng()*55),vy:335+rng()*105,rot:(rng()-0.5)*0.7,spin:(rng()-0.5)*3.2,phase:rng()*6.28,got:false});
+  g.butterTimer=18+rng()*14; // rare: next chance in 18–32s
+ }
+ g.leafTimer-=dt;
+ if(g.leafTimer<=0){
+  var d=DIFFS[g.difficulty],stalks=g.obstacles.filter(function(p){return p.kind==='stalk'&&p.x>250}),x=W+32,y=76+rng()*(H-GROUND-152),vy=(rng()-0.5)*70;
+  if(stalks.length&&rng()<0.78){
+   var st=stalks[Math.floor(rng()*stalks.length)];
+   x=st.x;y=st.side==='bottom'?H-GROUND-st.len+12:st.len-12;
+   vy=((H-GROUND)/2-y)*0.34+(rng()-0.5)*55;
+  }
+  g.leaves.push({x:x,y:y,vx:-(d.leafSpeed*(1+0.2*progressOf(g))+rng()*45),vy:vy,r:15,rot:rng()*6.28,spin:(rng()-0.5)*9,phase:rng()*6.28,got:false});
+  g.leafTimer=nextLeafDelay(g,rng);
+ }
+}
 function stepGame(g,dt,rng){
  if(g.state==='countdown'){ // ⏱️ 3-second get-ready timer after hitting start (Gregory Dec 24)
   g.countdown=Math.max(0,(g.countdown==null?3:g.countdown)-dt);
@@ -380,6 +431,7 @@ function stepGame(g,dt,rng){
   if(p.kind==='corn'){p.vy=fallSpeedOf(g,p);p.y=Math.min(H-GROUND-p.r-4,p.y+p.vy*dt)}
  }
  if(g.butter)g.butter.x-=sp*dt;
+ updateRaceExtras(g,dt,rng);
  for(j=0;j<ps.length;j++){
   pl=ps[j];if(!pl.alive)continue;
   if(j===1)botStep(g,pl,dt);
@@ -419,6 +471,36 @@ function stepGame(g,dt,rng){
     if(pl.hearts<=0){pl.hearts=0;return failPlayer(g,j,pl.lastHit)}
     pl.invuln=1.25;pl.vy=Math.min(pl.vy,-210);
     if(race){pl.slow=1.0;pl.x-=10} // hit = heart + slow + knockback
+   }
+  }
+  if(race){
+   var heartCap=DIFFS[g.difficulty].hearts+2;
+   (g.pickups||[]).forEach(function(h){
+    if(h.got||pl.hearts>=heartCap)return;
+    var hdx=pl.x-h.x,hdy=pl.y-h.y;
+    if(hdx*hdx+hdy*hdy<(BIRD_R+18)*(BIRD_R+18)){
+     h.got=true;pl.hearts++;pl.heartsCollected=(pl.heartsCollected||0)+1;
+     if(pl.hearts>pl.maxHearts)pl.maxHearts=pl.hearts;
+    }
+   });
+   (g.butters||[]).forEach(function(b){
+    if(b.got)return;
+    var bdx2=pl.x-b.x,bdy2=pl.y-b.y;
+    if(bdx2*bdx2+bdy2*bdy2<(BIRD_R+17)*(BIRD_R+17)){
+     b.got=true;pl.buttersCollected=(pl.buttersCollected||0)+1;pl.score++;
+     pl.slow=0;pl.stuck=false;pl.x=Math.min(pl.homeX+18,pl.x+34);pl.invuln=Math.max(pl.invuln,1.5);
+    }
+   });
+   var leafHit=null;
+   (g.leaves||[]).forEach(function(l){
+    if(l.got||leafHit||pl.invuln>0)return;
+    var ldx=pl.x-l.x,ldy=pl.y-l.y;
+    if(ldx*ldx+ldy*ldy<(BIRD_R+13)*(BIRD_R+13))leafHit=l;
+   });
+   if(leafHit){
+    leafHit.got=true;pl.hearts--;pl.lastHit='leaf';g.lastHit='leaf';
+    if(pl.hearts<=0){pl.hearts=0;return failPlayer(g,j,'leaf')}
+    pl.invuln=1.25;pl.vy=Math.min(pl.vy,-210);pl.slow=1.0;pl.x-=10;pl.stuck=true;
    }
   }
   if(g.butter){
@@ -643,6 +725,32 @@ function draw(){
    if(p.star&&!p.starGot)drawStar(c,p.x,p.starY,15,Math.sin(G.t*4)*0.25);
     if(p.star2&&!p.star2Got)drawStar(c,p.x+96,p.star2Y==null?p.starY:p.star2Y,12,Math.sin(G.t*4+1)*0.25);
   });
+  (G.pickups||[]).forEach(function(h){
+   if(h.got)return;
+   c.save();c.translate(h.x,h.y+Math.sin(G.t*4+h.phase)*5);
+   c.shadowColor='rgba(255,70,110,.95)';c.shadowBlur=18;
+   c.fillStyle='rgba(255,90,130,.25)';c.beginPath();c.arc(0,0,24+Math.sin(G.t*5+h.phase)*2,0,Math.PI*2);c.fill();
+   c.shadowBlur=0;c.font='31px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('❤️',0,1);
+   c.restore();
+  });
+  (G.leaves||[]).forEach(function(l){
+   if(l.got)return;
+   c.save();c.translate(l.x,l.y);c.rotate(l.rot||0);
+   c.strokeStyle='rgba(150,255,170,.65)';c.lineWidth=3;c.lineCap='round';
+   c.beginPath();c.moveTo(18,8);c.lineTo(42,13);c.moveTo(16,-5);c.lineTo(38,-9);c.stroke();
+   c.font='30px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🍃',0,0);
+   c.restore();
+  });
+  (G.butters||[]).forEach(function(b){
+   if(b.got)return;
+   c.save();c.translate(b.x,b.y);c.rotate(b.rot||0);
+   c.strokeStyle='rgba(255,220,90,.75)';c.lineWidth=3;c.lineCap='round';
+   c.beginPath();c.moveTo(-8,-24);c.lineTo(-13,-48);c.moveTo(8,-24);c.lineTo(13,-52);c.stroke();
+   c.shadowColor='rgba(255,205,40,.95)';c.shadowBlur=16;
+   c.fillStyle='rgba(255,220,90,.28)';c.beginPath();c.arc(0,0,23,0,Math.PI*2);c.fill();
+   c.shadowBlur=0;c.font='27px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🧈',0,1);
+   c.restore();
+  });
   if(G.butter&&G.butter.x>-90&&G.butter.x<W+110)drawButter(c,G.butter.x,G.butter.y,G.t);
  }
  c.fillStyle='#7a4a12';c.fillRect(0,H-GROUND,W,GROUND);
@@ -732,10 +840,10 @@ function syncHome(){
  }
  $('btnPlay').textContent=prefs.endless?'♾️ Play Endless':prefs.race==='bot'?'🏁 Race the Bot':prefs.race==='human'?'🏁 Race — 2 Humans':prefs.race==='relay'?'🔗 Friend Room below':'▶ Play Kernal Pop';
  var ri=$('raceInfo');
- if(ri)ri.textContent=prefs.race==='bot'?'🤖 You vs the Bot on the same course. Hearts count — hits/stuck slow you and drag you back. Back of the screen = fail!':
-  prefs.race==='human'?'👥 Same screen: P1 taps left / Space / W, P2 taps right / ↑ / L, or use the big POP buttons. Hearts count — back of the screen = fail!':
-  prefs.race==='relay'?'🔗 Online friend room — human only, no bots. Create a room and share the link, or join with a code. 💬 Chat included. Hearts count — back of the screen = fail!':
-  'Solo: reach the butter. Race: hearts still count — hits and getting stuck behind obstacles slow you down and drag you back. Hit the back of the screen and you fail!';
+ if(ri)ri.textContent=prefs.race==='bot'?'🤖 You vs the Bot on the same course. Grab ❤️ hearts for +1 health, dodge 🍃 leaves shooting from the stalks. Back of the screen = fail!':
+  prefs.race==='human'?'👥 Same screen: P1 taps left / Space / W, P2 taps right / ↑ / L, or use the big POP buttons. Grab ❤️ hearts, dodge 🍃 stalk leaves — back of the screen = fail!':
+  prefs.race==='relay'?'🔗 Online friend room — human only, no bots. Create a room and share the link, or join with a code. 💬 Chat included. Grab ❤️ hearts, dodge 🍃 stalk leaves!':
+  'Solo: reach the butter. Race: grab random ❤️ hearts for +1 health and dodge 🍃 leaves shooting from the stalks — more and faster on harder levels. A rare 🧈 small butter falls fast — catch it for a boost! Hits slow you down; hit the back of the screen and you fail!';
  var rn=$('raceName');if(rn&&document.activeElement!==rn)rn.value=prefs.raceName||'';
  $('bestLine').textContent='🏆 Best — 😌 '+best.easy+' · 🪽 '+best.medium+' · 🚀 '+best.hard+' · ♾️ Endless best ('+DIFFS[prefs.difficulty].label+') '+best[endlessBestKey(prefs.difficulty)];
  $('soundBtn').textContent=prefs.sound?'🔊 Effects: ON':'🔇 Effects: OFF';
@@ -816,14 +924,22 @@ function startRun(resumeState){
  }
  if(G.maxHearts==null)G.maxHearts=DIFFS[G.difficulty].hearts;
  if(G.hearts==null)G.hearts=G.maxHearts;
- G.hearts=Math.max(0,Math.min(G.maxHearts,G.hearts));
+ G.maxHearts=Math.max(G.maxHearts,Math.min(G.hearts,DIFFS[G.difficulty].hearts+2));
+ G.hearts=Math.max(0,Math.min(DIFFS[G.difficulty].hearts+2,G.hearts));
+ if(!Array.isArray(G.pickups))G.pickups=[];
+ if(!Array.isArray(G.leaves))G.leaves=[];
+ if(!Array.isArray(G.butters))G.butters=[];
+ if(G.heartTimer==null)G.heartTimer=6;
+ if(G.leafTimer==null)G.leafTimer=3;
+ if(G.butterTimer==null)G.butterTimer=12;
  if(G.invuln==null)G.invuln=0;
  if(!G.mode)G.mode='solo';
  var ps0=playersOf(G);
  ps0.forEach(function(pl,idx){
   if(pl.maxHearts==null)pl.maxHearts=DIFFS[G.difficulty].hearts;
   if(pl.hearts==null)pl.hearts=pl.maxHearts;
-  pl.hearts=Math.max(0,Math.min(pl.maxHearts,pl.hearts));
+  pl.maxHearts=Math.max(pl.maxHearts,Math.min(pl.hearts,DIFFS[G.difficulty].hearts+2));
+  pl.hearts=Math.max(0,Math.min(DIFFS[G.difficulty].hearts+2,pl.hearts));
   if(pl.homeX==null)pl.homeX=ps0.length>1?(idx===0?138:104):BIRD_X;
   if(pl.x==null)pl.x=pl.homeX;
   if(pl.slow==null)pl.slow=0;if(pl.alive==null)pl.alive=true;
@@ -944,7 +1060,7 @@ function loop(ts){
   pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=520*dt;pt.life-=dt*1.4;return pt.life>0;
  });
  if(G&&(G.state==='playing'||G.state==='countdown')&&!(G.mode==='relay'&&NET.role==='guest')){
-  var prevPs=playersOf(G).map(function(pl){return{score:pl.score,stars:pl.stars,passed:pl.passed,hearts:pl.hearts}});
+  var prevPs=playersOf(G).map(function(pl){return{score:pl.score,stars:pl.stars,passed:pl.passed,hearts:pl.hearts,butters:pl.buttersCollected||0}});
   var wasCountdown=G.state==='countdown';
   stepGame(G,wasCountdown?Math.min(0.25,rawDt):dt); // countdown runs in real time: exactly 3s
   if(wasCountdown){
@@ -965,9 +1081,17 @@ function loop(ts){
     else{sfx('score');if(playersOf(G).length===1)setStatus('⭐ '+pl.score+(medalFor(pl.score)?' · '+medalFor(pl.score):''))}
     syncHud();
    }
+   if((pl.buttersCollected||0)>prev.butters&&G.state==='playing'){
+    sfx('win');popParticles(pl.x,pl.y,20,'#ffd93c');syncHud();
+    setStatus('🧈 '+pl.name+' small butter boost! +1 ⭐');
+   }
+   if(pl.hearts>prev.hearts&&G.state==='playing'){
+    sfx('star');popParticles(pl.x,pl.y,18,'#ff6b9a');syncHud();
+    setStatus('❤️ '+pl.name+' +1 health! '+pl.hearts+' hearts');
+   }
    if(pl.hearts<prev.hearts&&G.state==='playing'){
-    sfx('die');popParticles(pl.x,pl.y,18,'#ff5f7a');syncHud();
-    setStatus('💥 '+pl.name+' ouch! −1 ❤️ — '+pl.hearts+' left'+(playersOf(G).length>1?' · slowed 🐌':'')); 
+    sfx('die');popParticles(pl.x,pl.y,18,pl.lastHit==='leaf'?'#8dff9a':'#ff5f7a');syncHud();
+    setStatus((pl.lastHit==='leaf'?'🍃 ':'💥 ')+pl.name+' ouch! −1 ❤️ — '+pl.hearts+' left'+(playersOf(G).length>1?' · slowed 🐌':'')); 
    }
   });
   if(G.mode==='relay'&&NET.role==='host')relayBroadcastState(false);
@@ -1551,7 +1675,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.2.5 -->
+<!-- PopMash Support & Suggest popup v1.2.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1579,7 +1703,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.2.5', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Pop', VER='v1.2.6', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1719,7 +1843,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab the stars near most obstacles — sometimes two in a row — for +1 extra each.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat).", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. Hits and stuck-behind slow you and drag you back — hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob or stalk costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "popmash-kernal-pop", "name": "Kernal Pop", "slides": [["👋 Welcome to Kernal Pop", ["Tap to pop the popcorn kernal up.", "🌽 Raw corn cobs fall and 🌿 random-sized stalks grow from the floor and hang from the ceiling — dodge each one for +1.", "🌟 Grab the stars near most obstacles — sometimes two in a row — for +1 extra each.", "🧈 Reach the butter at the end to WIN!","🏁 2 Player Race: Vs Bot, Human same screen, or Friend Room online (human only + chat). Grab random ❤️ hearts for +1 health, dodge 🍃 leaves shooting from the stalks, and catch the rare fast-falling 🧈 small butter for a boost!", "♾️ Beat Easy, Medium and Hard to unlock Endless — obstacles just keep counting!"]], ["🎮 How to Play", ["Hit Play — 3 · 2 · 1 get ready, then tap, click, or press Space to pop up. Gravity pulls you down.", "😌 Easy 10 obstacles, 3 hearts · 🪽 Medium 15, 2 hearts · 🚀 Hard 20, 1 heart — then the 🧈 butter!", "🏁 Race: P1 left tap / Space / W · P2 right tap / ↑ / L. ❤️ Hearts give +1 health; 🍃 stalk leaves cost 1 heart — more and faster on harder levels; a rare 🧈 small butter falls fast for a boost. Hit the back of the screen and you fail!","🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider at the top — 55% to 150%."]], ["📖 Rules", ["Hitting a corn cob, stalk, or race 🍃 leaf costs 1 heart — lose your last heart and the run ends. Hitting the ground ends the run. Corn falls faster on harder levels and near the butter.", "🧈 Fly into the butter after the last obstacle to win.", "♾️ Endless unlocks after you beat Easy, Medium and Hard solo — no butter, no finish, chase a high score!", "Reaching the butter counts as a win on the 🏆 Community Leaderboard."]], ["⭐ Good to Know", ["Make your flapper yours in the 🎨 Customize Popper tab — colours, hats and wings.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
