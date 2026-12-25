@@ -150,7 +150,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <p style="margin-top:10px"><b>How to play Kernal Pop</b></p>
 <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
 <li>Hit Play, then <b>👆 Tap to start</b> — the <b>3 · 2 · 1</b> countdown waits for your tap, then proceeds. After that, tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
-<li>🌽 Raw corn cobs fall as they come at you — faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each. The counters above the board track your 🌟 +1 stars and 🌿 stalks passed.</li>
+<li>🌽 Raw corn cobs fall as they come at you — every cob falls differently: random start height, fall speed, sway and tumble, faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each. The counters above the board track your 🌟 +1 stars and 🌿 stalks passed.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
@@ -255,34 +255,43 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.5</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.5';
+var APP_VERSION='v1.3.6';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
 var DIFFS={
- easy:{label:'😌 Easy',radius:34,speed:128,goal:10,hearts:3,fall:42,stalkMin:130,stalkMax:240,leafEvery:[3.4,5.2],leafSpeed:250},
- medium:{label:'🪽 Medium',radius:40,speed:158,goal:15,hearts:2,fall:60,stalkMin:150,stalkMax:282,leafEvery:[2.4,3.8],leafSpeed:320},
- hard:{label:'🚀 Hard',radius:46,speed:188,goal:20,hearts:1,fall:80,stalkMin:170,stalkMax:316,leafEvery:[1.5,2.6],leafSpeed:395}
+ easy:{label:'😌 Easy',radius:34,speed:128,goal:10,hearts:3,fall:42,fallVar:[0.55,1.35],gap:[244,330],sway:12,stalkMin:130,stalkMax:240,leafEvery:[3.4,5.2],leafSpeed:250},
+ medium:{label:'🪽 Medium',radius:40,speed:158,goal:15,hearts:2,fall:60,fallVar:[0.6,1.5],gap:[238,318],sway:16,stalkMin:150,stalkMax:282,leafEvery:[2.4,3.8],leafSpeed:320},
+ hard:{label:'🚀 Hard',radius:46,speed:188,goal:20,hearts:1,fall:80,fallVar:[0.65,1.6],gap:[232,310],sway:20,stalkMin:170,stalkMax:316,leafEvery:[1.5,2.6],leafSpeed:395}
 };
 var GRAV=1420,FLAP=-452,MAXFALL=640;
 function medalFor(score){return score>=50?'🥇 Gold':score>=25?'🥈 Silver':score>=10?'🥉 Bronze':''}
-function newObstacle(x,difficulty,rng){
+function nextGap(difficulty,rng){var d=DIFFS[difficulty];return d.gap[0]+rng()*(d.gap[1]-d.gap[0])} // jittered spacing, min gap keeps reaction time fair
+function newObstacle(x,difficulty,rng,forceKind){
  rng=rng||Math.random;
  var d=DIFFS[difficulty],r=d.radius,roll=rng();
- var kind=roll<0.4?'corn':'stalk';
- var o={x:x,r:r,kind:kind,scored:false,scoredBy:[false,false],hitBy:[false,false],star:rng()<0.75,starGot:false,star2:rng()<0.45,star2Got:false,phase:rng()*6.28};
- if(kind==='corn'){ // 🌽 raw corn falls as it approaches
-  o.y=64+rng()*110;o.fallFactor=0.85+rng()*0.4;o.vy=d.fall*o.fallFactor;o.halfW=r;
-  o.starY=Math.max(54,Math.min(H-GROUND-54,o.y+150));
+ var kind=forceKind||(roll<0.42?'corn':'stalk');
+ var o={x:x,baseX:x,r:r,kind:kind,scored:false,scoredBy:[false,false],hitBy:[false,false],star:rng()<0.75,starGot:false,star2:rng()<0.45,star2Got:false,phase:rng()*6.28};
+ if(kind==='corn'){ // 🌽 every cob falls its own way (Gregory Dec 25: randomize how the corn falls)
+  o.r=Math.round(r*(0.88+rng()*0.24)); // random cob size
+  o.fallFactor=d.fallVar[0]+rng()*(d.fallVar[1]-d.fallVar[0]); // random fall speed per cob
+  var fast=(o.fallFactor-d.fallVar[0])/(d.fallVar[1]-d.fallVar[0]);
+  o.y=48+rng()*(185-75*fast); // random start height; fast cobs start higher so they never arrive unfairly low
+  o.vy=d.fall*o.fallFactor;o.halfW=o.r;
+  o.fallAmp=0.15+rng()*0.23;o.fallFreq=2.6+rng()*3.4; // fall speed surges and eases as it drops
+  o.swayAmp=4+rng()*(d.sway-4);o.swayFreq=1.4+rng()*2.2; // sideways drift/sway while falling
+  o.rot=-0.95+rng()*0.95;o.spin=(rng()-0.5)*1.1; // random tilt + tumble
+  o.starY=Math.max(54,Math.min(H-GROUND-54,o.y+128+rng()*58));
  }else if(kind==='stalk'){ // 🌿 random-sized corn stalk from the ceiling OR the floor
-  o.side=roll<0.7?'top':'bottom'; // 30% ceiling, 30% floor
+  o.side=rng()<0.5?'top':'bottom';
   o.len=d.stalkMin+rng()*(d.stalkMax-d.stalkMin);
   o.halfW=20+rng()*10+(difficulty==='hard'?4:difficulty==='medium'?2:0); // random thickness too
+  o.swayAmp=2+rng()*5;o.swayFreq=1.2+rng()*1.4; // each stalk sways at its own rate
   o.y=o.side==='top'?o.len:H-GROUND-o.len; // y = the stalk tip
   o.starY=o.side==='top'?Math.min(H-GROUND-54,o.len+62):Math.max(54,H-GROUND-o.len-62);
  }
@@ -300,9 +309,10 @@ function newGame(difficulty,rng,mode,endless){
  rng=rng||Math.random;mode=mode||'solo';endless=!!endless&&mode==='solo';
  var count=mode==='solo'?1:2,players=[];
  for(var i=0;i<count;i++)players.push(makePlayer(i,difficulty,mode));
+ var firstObs=newObstacle(W+120+rng()*90,difficulty,rng);
  return{difficulty:difficulty,mode:mode,playersCount:count,players:players,winner:-1,
   score:0,stars:0,stalksPassed:0,y:players[0].y,vy:0,rot:0,state:'ready',countdown:3,countdownFresh:true,
-  obstacles:[newObstacle(W+150,difficulty,rng)],obstaclesSpawned:1,obstaclesPassed:0,
+  obstacles:[firstObs],obstaclesSpawned:1,nextGap:nextGap(difficulty,rng),lastKinds:[firstObs.kind],obstaclesPassed:0,
   goal:endless?0:DIFFS[difficulty].goal,endless:endless,hearts:players[0].hearts,maxHearts:players[0].maxHearts,invuln:0,lastHit:'',butter:null,t:0,flaps:0,pickups:[],leaves:[],butters:[],heartTimer:count>1?5+rng()*4:999,leafTimer:count>1?2.4+rng()*1.4:999,butterTimer:count>1?9+rng()*8:999,
   id:'kernalpop:'+Date.now()+':'+Math.floor(Math.random()*1e6),lbRecorded:false,cause:''};
 }
@@ -324,7 +334,7 @@ function syncLegacy(g){
 }
 function speedOf(g){var ps=playersOf(g);return DIFFS[g.difficulty].speed+Math.min(72,Math.max.apply(null,ps.map(function(x){return x.score||0}))*2.2)}
 function progressOf(g){if(g.endless)return Math.max(0,Math.min(1,(g.obstaclesPassed||0)/60));var goal=g.goal||DIFFS[g.difficulty].goal;var done=Math.max(g.obstaclesPassed||0,(g.obstaclesSpawned||1)-1);return Math.max(0,Math.min(1,done/Math.max(1,goal)))}
-function fallSpeedOf(g,p){var boost=g.endless?1+Math.min(1.2,(g.obstaclesPassed||0)*0.02):1+0.75*progressOf(g);return DIFFS[g.difficulty].fall*(p.fallFactor||1)*boost} // tier base, +75% near butter; endless keeps climbing to +120%
+function fallSpeedOf(g,p){var boost=g.endless?1+Math.min(1.2,(g.obstaclesPassed||0)*0.02):1+0.75*progressOf(g);var wob=1+(p.fallAmp||0)*Math.sin((g.t||0)*(p.fallFreq||3)+(p.phase||0));return DIFFS[g.difficulty].fall*(p.fallFactor||1)*boost*Math.max(0.55,wob)} // per-cob random fall + surge/ease wobble; +75% near butter; endless +120%
 function flap(g,idx){
  idx=idx||0;var ps=playersOf(g),pl=ps[idx];if(!pl||!pl.alive)return false;
  if(g.state!=='playing')return false; // 'ready' tap starts the counter; taps during 3·2·1 don't skip it
@@ -437,8 +447,9 @@ function stepGame(g,dt,rng){
  g.t+=dt;
  var sp=speedOf(g),i,j,p,pl;
  for(i=0;i<g.obstacles.length;i++){
-  p=g.obstacles[i];p.x-=sp*dt;
-  if(p.kind==='corn'){p.vy=fallSpeedOf(g,p);p.y=Math.min(H-GROUND-p.r-4,p.y+p.vy*dt)}
+  p=g.obstacles[i];if(p.baseX==null)p.baseX=p.x;p.baseX-=sp*dt;
+  p.x=p.baseX+(p.kind==='corn'?Math.sin(g.t*(p.swayFreq||2)+(p.phase||0))*(p.swayAmp||0):0); // corn sways side to side as it falls
+  if(p.kind==='corn'){p.vy=fallSpeedOf(g,p);p.y=Math.min(H-GROUND-p.r-4,p.y+p.vy*dt);p.rot=((p.rot==null?-0.5:p.rot)+(p.spin||0)*dt)%6.283}
  }
  if(g.butter)g.butter.x-=sp*dt;
  updateRaceExtras(g,dt,rng);
@@ -524,12 +535,16 @@ function stepGame(g,dt,rng){
  }
  g.obstacles=g.obstacles.filter(function(p){return p.x>-100});
  var last=g.obstacles[g.obstacles.length-1];
- if((g.endless||(g.obstaclesSpawned||0)<g.goal)&&(!last||last.x<W-OBS_SPACING+60)){
-  var np=newObstacle((last?last.x:W)+OBS_SPACING,g.difficulty,rng);
-  g.obstacles.push(np);g.obstaclesSpawned=(g.obstaclesSpawned||0)+1;last=np;
+ if(g.nextGap==null)g.nextGap=nextGap(g.difficulty,rng);
+ if((g.endless||(g.obstaclesSpawned||0)<g.goal)&&(!last||(last.baseX==null?last.x:last.baseX)<W-g.nextGap+60)){
+  if(!Array.isArray(g.lastKinds))g.lastKinds=g.obstacles.slice(-2).map(function(o){return o.kind});
+  var force=(g.lastKinds.length>=2&&g.lastKinds[g.lastKinds.length-1]===g.lastKinds[g.lastKinds.length-2])?(g.lastKinds[g.lastKinds.length-1]==='corn'?'stalk':'corn'):null; // never 3 of a kind in a row — no corn walls, no stalk walls
+  var np=newObstacle((last?(last.baseX==null?last.x:last.baseX):W)+g.nextGap,g.difficulty,rng,force);
+  g.obstacles.push(np);g.obstaclesSpawned=(g.obstaclesSpawned||0)+1;last=np;g.nextGap=nextGap(g.difficulty,rng);
+  g.lastKinds.push(np.kind);if(g.lastKinds.length>2)g.lastKinds=g.lastKinds.slice(-2);
  }
  if(!g.endless&&!g.butter&&(g.obstaclesSpawned||0)>=g.goal&&last)
-  g.butter={x:last.x+330,y:H/2-30};
+  g.butter={x:(last.baseX==null?last.x:last.baseX)+330,y:H/2-30};
  syncLegacy(g);
  return g;
 }
@@ -577,7 +592,7 @@ function drawObstacle(c,p,t){
   // floor stalks grow up from a soil mound (bright green). Not tubes: leafy stalk + tassel.
   var bottom=p.side==='bottom',hw=p.halfW||26,thick=hw/26;
   c.save();c.translate(p.x,bottom?H-GROUND:0);if(bottom)c.scale(1,-1);
-  var sway=Math.sin(t*1.7+(p.phase||0))*4;
+  var sway=Math.sin(t*(p.swayFreq||1.7)+(p.phase||0))*(p.swayAmp==null?4:p.swayAmp);
   if(bottom){ // soil mound the floor stalk grows out of (drawn in flipped space, sits on the ground)
    c.fillStyle='#7a4a21';c.strokeStyle='rgba(60,32,8,.6)';c.lineWidth=2;
    c.beginPath();c.ellipse(0,2,hw+16,13,0,0,Math.PI*2);c.fill();c.stroke();
@@ -614,7 +629,7 @@ function drawObstacle(c,p,t){
  [-18,0,18].forEach(function(sx){
   c.beginPath();c.moveTo(sx,-p.r-26);c.lineTo(sx,-p.r-8);c.stroke();
  });
- c.rotate(-0.5+Math.sin(t*2.2+(p.phase||0))*0.12);
+ c.rotate(p.rot==null?-0.5+Math.sin(t*2.2+(p.phase||0))*0.12:p.rot);
  c.fillStyle='#1fae5f';c.strokeStyle='rgba(0,80,35,.55)';c.lineWidth=2;
  [[-1,0.7],[1,0.7],[0,1]].forEach(function(L){
   c.save();c.translate(L[0]*p.r*0.42,p.r*0.48);c.rotate(L[0]*0.75);
@@ -957,7 +972,8 @@ function startRun(resumeState){
  if(!G.obstacles){G.obstacles=[];G.obstaclesPassed=0;G.obstaclesSpawned=0}
  G.obstacles.forEach(function(o,i){ // fill fields for saves from older obstacle sets
   if(['corn','stalk'].indexOf(o.kind)<0)o.kind=['corn','stalk'][i%2]; // old saves become corn cob/stalk
-  if(o.kind==='corn'){if(o.fallFactor==null)o.fallFactor=Math.max(.7,Math.min(1.35,(o.vy||DIFFS[G.difficulty].fall)/DIFFS[G.difficulty].fall));o.vy=DIFFS[G.difficulty].fall*o.fallFactor;if(o.y==null)o.y=120;o.halfW=o.r}
+  if(o.baseX==null)o.baseX=o.x;
+  if(o.kind==='corn'){if(o.fallFactor==null)o.fallFactor=Math.max(.55,Math.min(1.6,(o.vy||DIFFS[G.difficulty].fall)/DIFFS[G.difficulty].fall));o.vy=DIFFS[G.difficulty].fall*o.fallFactor;if(o.y==null)o.y=120;o.halfW=o.r;if(o.fallAmp==null){o.fallAmp=0.15+Math.random()*0.23;o.fallFreq=2.6+Math.random()*3.4;o.swayAmp=4+Math.random()*10;o.swayFreq=1.4+Math.random()*2.2;o.rot=-0.95+Math.random()*0.95;o.spin=(Math.random()-0.5)*1.1}}
   if(o.kind==='stalk'){if(o.len==null)o.len=210;if(o.side!=='bottom')o.side='top';if(o.halfW==null)o.halfW=26;o.y=o.side==='bottom'?H-GROUND-o.len:o.len}
   if(o.starY==null)o.starY=H/2-30;
  });
@@ -1819,7 +1835,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.5 -->
+<!-- PopMash Support & Suggest popup v1.3.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1847,7 +1863,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.3.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

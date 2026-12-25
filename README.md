@@ -1,5 +1,6 @@
-# PopMash Kernal Pop v1.3.5 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.6 — LIVE https://kernalpop.pages.dev/
 
+**v1.3.6:** 🌽🎲 **Randomized corn falls** (Gregory Dec 25, 2026) — every cob now falls its own way: random start height (fast cobs start higher, never unfairly low), random fall speed per cob (Easy ×0.55–1.35 · Medium ×0.6–1.5 · Hard ×0.65–1.6 of tier base, still +75% near butter / +120% endless), fall speed surges and eases mid-drop, sideways sway, random tilt/tumble and cob size. Obstacle spacing jittered (min gap 232–244px by difficulty, so reaction time stays fair) and never 3 of a kind in a row — no corn/stalk walls. Hearts/win targets unchanged.
 **v1.3.5:** 🥇🥈🥉 **Leaderboard medals** (Gregory Dec 25, 2026) — 1st 🥇 + 👑 crown beside the name, 2nd 🥈, 3rd 🥉, everyone else 🏆.
 **v1.3.4:** 🏆 **Leaderboard win prompt** (Gregory Dec 25, 2026) — after you reach the 🧈 butter solo it asks “Save your score to the leaderboard?” Yes → fill in your username (prefilled) and it saves/opt-ins and shows on the board; No → nothing is published for that win, even if you were already opted in. Asked every win, no duplicates; leaving before answering asks again next visit.
 **v1.3.3:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
