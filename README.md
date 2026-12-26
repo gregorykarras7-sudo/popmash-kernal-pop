@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.3.7 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.8 — LIVE https://kernalpop.pages.dev/
+
+**v1.3.8:** 📖 **Plain-words legend** (Gregory Dec 25, 2026) — the cryptic symbol-only race chips (🏁 ❤️ · 🏁 🍃 · 🏁 🧈) are gone. Home + in-game legends now group chips under “🍿 Solo game” and “🏁 Race only — 2 Player”, each chip a full short sentence (get past a cob/stalk +1, star +1 extra, hit = lose 1 heart, butter = WIN; race heart +1 health, leaf hit −1 heart, Butter Boost +1 and a push forward, first to butter wins / back of screen = lose). Chips wrap instead of overflowing on phones.
 
 **v1.3.7:** ⌨️ **Remappable desktop keys** (Gregory Dec 25, 2026) — new collapsed ⌨️ Keys box on the home screen: tap a key chip (Pop Player 1 Space/W, Pop Player 2 ↑/L, Pause P), then press any key to set it; Esc cancels, Delete clears a spare slot, picking a key another action uses swaps them so nothing loses its key, Reset restores defaults. Saved in prefs on the device; in-game hint and How to Play show the current/default keys accurately. Holding a key no longer auto-repeats pops/pauses.
 

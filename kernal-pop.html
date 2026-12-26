@@ -61,7 +61,9 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 #gameLogo{width:min(300px,78vw);height:auto;border-radius:24px;box-shadow:0 8px 22px rgba(0,0,0,.5);animation:logofloat 3.2s ease-in-out infinite;will-change:transform}
 @keyframes logofloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.6deg)}}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin:10px auto 2px}
-.legend .li{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.legend .li{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;white-space:normal;text-align:center;max-width:100%}
+.legend-head{flex:0 0 100%;font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#aab);margin-top:8px}
+.legend-head:first-child{margin-top:0}
 .legend.game-legend{margin:8px auto 2px}
 .modebtn.locked{opacity:.55;filter:grayscale(.7)}
 .racebox{border:2px solid rgba(255,210,60,.55);border-radius:18px;padding:12px;margin:14px auto;max-width:540px;background:rgba(0,0,0,.22)}
@@ -103,14 +105,17 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 </div>
 <div id="panelPlay" role="tabpanel">
 <p class="muted"><b>Tap, click, or press Space</b> — every tap pops the popcorn kernal up to jump over and dodge 🌽 falling raw corn cobs and 🌿 random-sized corn stalks — some grow up from the floor, some hang down from the ceiling. Get past every obstacle to reach the <b>🧈 butter at the end</b> and win! Each obstacle is <b>+1</b>, grab 🌟 stars for <b>+1 extra each</b>. Or race in <b>🏁 2 Player</b> below! Beat Easy, Medium and Hard to unlock <b>♾️ Endless</b> — no butter, obstacles just keep counting!</p>
-<div class="legend" aria-label="Scoring legend">
-<span class="li eat">🌽🌿 Dodge obstacle <b>+1</b></span>
-<span class="li bonus">🌟 Star <b>+1 extra</b></span>
-<span class="li hurt">💥 Hit obstacle <b>−1 ❤️</b></span>
-<span class="li bonus" title="Race heart: +1 health" aria-label="Race heart: plus 1 health">🏁 ❤️</span>
-<span class="li hurt" title="Race leaves: dodge, minus 1 heart" aria-label="Race leaves: dodge, minus 1 heart">🏁 🍃</span>
-<span class="li bonus" title="Race Butter Boost: rare fast-falling small butter" aria-label="Race Butter Boost: rare fast-falling small butter">🏁 🧈</span>
-<span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
+<div class="legend" aria-label="How scoring works">
+<div class="legend-head">🍿 Solo game</div>
+<span class="li eat">🌽🌿 Get past a corn cob or stalk: <b>+1 point</b></span>
+<span class="li bonus">🌟 Grab a star: <b>+1 extra point</b></span>
+<span class="li hurt">💥 Hit a cob or stalk: <b>lose 1 heart</b></span>
+<span class="li bonus">🧈 Fly into the butter at the end: <b>you WIN!</b></span>
+<div class="legend-head">🏁 Race only — 2 Player</div>
+<span class="li bonus">❤️ Grab a floating heart: <b>+1 health</b></span>
+<span class="li hurt">🍃 Hit a leaf from a stalk: <b>lose 1 heart</b></span>
+<span class="li bonus">🧈 Catch the rare falling Butter Boost: <b>+1 point and a push forward</b></span>
+<span class="li hurt">🏁 First to the butter wins. Pushed to the back of the screen: <b>you lose</b></span>
 </div>
 <div class="lbl">DIFFICULTY</div>
 <div class="modes" role="group" aria-label="Difficulty">
@@ -237,15 +242,17 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button class="ctlbtn" id="ctlPause" type="button">⏸️ Pause</button>
 <button class="ctlbtn hidden" id="btnStartRaceGame" type="button">🏁 Start race</button>
 </div>
-<div class="legend game-legend" aria-label="Scoring legend">
-<span class="li eat">🌽🌿 Dodge obstacle <b>+1</b></span>
-<span class="li bonus">🌟 Star <b>+1 extra</b></span>
-<span class="li hurt">💥 Hit obstacle <b>−1 ❤️</b></span>
-<span class="li hurt">🏁 Race: back of screen = <b>FAIL</b></span>
-<span class="li bonus" title="Race heart: +1 health" aria-label="Race heart: plus 1 health">❤️</span>
-<span class="li hurt" title="Race leaves: dodge, minus 1 heart" aria-label="Race leaves: dodge, minus 1 heart">🍃</span>
-<span class="li bonus" title="Race Butter Boost: rare fast-falling small butter" aria-label="Race Butter Boost: rare fast-falling small butter">🧈</span>
-<span class="li bonus">🧈 Reach the butter = <b>WIN!</b></span>
+<div class="legend game-legend" aria-label="How scoring works">
+<div class="legend-head">🍿 Solo game</div>
+<span class="li eat">🌽🌿 Get past a corn cob or stalk: <b>+1 point</b></span>
+<span class="li bonus">🌟 Grab a star: <b>+1 extra point</b></span>
+<span class="li hurt">💥 Hit a cob or stalk: <b>lose 1 heart</b></span>
+<span class="li bonus">🧈 Fly into the butter at the end: <b>you WIN!</b></span>
+<div class="legend-head">🏁 Race only — 2 Player</div>
+<span class="li bonus">❤️ Grab a floating heart: <b>+1 health</b></span>
+<span class="li hurt">🍃 Hit a leaf from a stalk: <b>lose 1 heart</b></span>
+<span class="li bonus">🧈 Catch the rare falling Butter Boost: <b>+1 point and a push forward</b></span>
+<span class="li hurt">🏁 First to the butter wins. Pushed to the back of the screen: <b>you lose</b></span>
 </div>
 <div class="popbtns hidden" id="twoPlayerControls">
 <button class="popbtn" type="button" id="p1Pop">👆 P1 POP</button>
@@ -272,12 +279,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.7</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.8</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.7';
+var APP_VERSION='v1.3.8';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -1946,7 +1953,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.7 -->
+<!-- PopMash Support & Suggest popup v1.3.8 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1974,7 +1981,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.3.8', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
