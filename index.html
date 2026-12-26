@@ -83,6 +83,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 .patbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto;max-width:520px}
 .patbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
 .patbtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold))}
+.keyrow{display:flex;align-items:center;gap:8px;max-width:460px;margin:8px auto}
+.keylbl{flex:1;text-align:left;font-weight:900}
+.keychip{cursor:pointer;font:inherit;font-weight:900;font-size:15px;min-width:86px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.keychip.listening{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold));animation:keypulse .7s ease-in-out infinite alternate}
+@keyframes keypulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.keychip.listening{animation:none}}
 #preview{display:block;margin:6px auto;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#1b2370,#10164a)}
 @media (max-width:420px){#ctlLock{width:196px;padding:10px 8px;font-size:14px}#ctlPause{width:132px;padding:10px 8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#burst span,#gameLogo{animation:none}}
@@ -145,21 +151,32 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button class="btn small ghost" id="soundBtn">🔊 Effects: ON</button>
 <button class="btn small ghost" id="helpBtn">❓ How to play</button>
 </div>
+<div class="racebox" id="keysBox">
+<button class="btn small ghost" type="button" id="keysToggle" aria-expanded="false" aria-controls="keysPanel">⌨️ Keys ▸</button>
+<div id="keysPanel" class="hidden">
+<p class="muted">Desktop keys: tap a key, then press a new key. Esc cancels. Saved on this device.</p>
+<div class="keyrow"><span class="keylbl">🍿 Pop — Player 1</span><span id="keysP1"></span></div>
+<div class="keyrow"><span class="keylbl">🍿 Pop — Player 2</span><span id="keysP2"></span></div>
+<div class="keyrow"><span class="keylbl">⏸️ Pause</span><span id="keysPause"></span></div>
+<p class="muted" id="keysStatus" aria-live="polite"></p>
+<button class="btn small ghost" type="button" id="keysReset">↩️ Reset default keys</button>
+</div>
+</div>
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
 <p><button class="btn small" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Go over the welcome message again</button></p>
 <p style="margin-top:10px"><b>How to play Kernal Pop</b></p>
 <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
-<li>Hit Play, then <b>👆 Tap to start</b> — the <b>3 · 2 · 1</b> countdown waits for your tap, then proceeds. After that, tap the screen, click, or press Space / ↑ / W to pop up. Gravity pulls you down between taps.</li>
+<li>Hit Play, then <b>👆 Tap to start</b> — the <b>3 · 2 · 1</b> countdown waits for your tap, then proceeds. After that, tap the screen, click, or press your Pop key (Space by default — change it in ⌨️ Keys above) to pop up. Gravity pulls you down between taps.</li>
 <li>🌽 Raw corn cobs fall as they come at you — every cob falls differently: random start height, fall speed, sway and tumble, faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each. The counters above the board track your 🌟 +1 stars and 🌿 stalks passed.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
 <li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
 <li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
-<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left / Space / W, P2 taps right / ↑ / L — or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 <b>Butter Boost</b> (small butter) falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
+<li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left or presses their Pop keys — Space / W by default; P2 taps right or presses ↑ / L — change them in ⌨️ Keys above, or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 <b>Butter Boost</b> (small butter) falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
 <li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty. A 🏆 appears under each difficulty you've beaten.</li>
 <li>🥉 Bronze at 10 · 🥈 Silver at 25 · 🥇 Gold at 50.</li>
 <li>🔒 Lock screen button for stable gameplay. Double-tap to unlock.</li>
 <li>📐 Screen size slider at the top — 55% to 150%. Lock it so it stays.</li>
-<li>Space or P pauses while playing. Exit saves your run — Resume picks it back up.</li>
+<li>Your Pause key (P by default) pauses while playing — change it in ⌨️ Keys above. Exit saves your run — Resume picks it back up.</li>
 <li>Reaching the 🧈 butter counts as a win on the 🏆 Community Leaderboard. Best score is saved — and so is your ♾️ Endless high score for each difficulty.</li>
 </ul>
 </div>
@@ -255,12 +272,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.6</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.7</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.6';
+var APP_VERSION='v1.3.7';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -552,10 +569,100 @@ function stepGame(g,dt,rng){
 var PREF_KEY='popmash_kernalpop_prefs_v1',BEST_KEY='popmash_kernalpop_best_v1',SAVE_KEY='popmash_kernalpop_save_v1';
 var COLORS=[['Cream','#fff3d6','#e8b84b'],['Gold','#ffd23c','#e07b00'],['Pink','#ffb3d9','#ff2d96'],['Mint','#b8f7c5','#1fae5f'],['Sky','#aee7ff','#1d7fd1'],['Violet','#d9c2ff','#7b3fe4'],['Peach','#ffd0a8','#e07b00'],['Berry','#ff9db1','#c21847']];
 var WINGS=[['White','#ffffff'],['Gold','#ffd23c'],['Pink','#ff8fc7'],['Cyan','#7be9ff'],['Violet','#c9a6ff'],['Mint','#9df0bd']];
-var prefs={difficulty:'medium',sound:true,color:0,hat:'none',wing:0,size:100,sizeLocked:false,race:'solo',raceName:'',endless:false};
+var prefs={difficulty:'medium',sound:true,color:0,hat:'none',wing:0,size:100,sizeLocked:false,race:'solo',raceName:'',endless:false,keys:{p1:['Space','KeyW'],p2:['ArrowUp','KeyL'],pause:['KeyP']}};
 try{var savedPrefs=JSON.parse(localStorage.getItem(PREF_KEY)||'null');if(savedPrefs)for(var k in prefs)if(k in savedPrefs)prefs[k]=savedPrefs[k]}catch(e){}
 if(!DIFFS[prefs.difficulty])prefs.difficulty='medium';if(['solo','bot','human','relay'].indexOf(prefs.race)<0)prefs.race='solo';prefs.endless=!!prefs.endless;
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+/* ⌨️ Remappable desktop keys (Gregory Dec 25, 2026): tap a key chip in
+   ⌨️ Keys on the home screen, then press any key. Two slots each for
+   P1/P2 pop (defaults Space/W and ↑/L, as before), one for Pause (P).
+   Picking a key another action uses swaps them, so nothing is left
+   without a key. Saved in prefs on this device. */
+var KEY_DEFAULTS={p1:['Space','KeyW'],p2:['ArrowUp','KeyL'],pause:['KeyP']};
+var KEY_ACTIONS={p1:'Pop — Player 1',p2:'Pop — Player 2',pause:'Pause'};
+(function sanitizeKeys(){
+ var src=(prefs.keys&&typeof prefs.keys==='object')?prefs.keys:{},out={},seen={};
+ ['p1','p2','pause'].forEach(function(a){
+  var arr=Array.isArray(src[a])?src[a]:[],slots=KEY_DEFAULTS[a].length;out[a]=[];
+  for(var i=0;i<slots;i++){var c=typeof arr[i]==='string'?arr[i]:'';
+   if(c&&/^[A-Za-z][A-Za-z0-9]{0,20}$/.test(c)&&!seen[c]){out[a][i]=c;seen[c]=1}else out[a][i]='';}
+  if(!out[a].some(Boolean)){var d=KEY_DEFAULTS[a].filter(function(c){return !seen[c]})[0]||KEY_DEFAULTS[a][0];out[a][0]=d;seen[d]=1;}
+ });
+ prefs.keys=out;
+})();
+function keyLabel(code){
+ if(!code)return '—';
+ var names={Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',Comma:',',Period:'.',Slash:'/',Backslash:'\\',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num ×',NumpadDivide:'Num ÷',NumpadDecimal:'Num .'};
+ if(names[code])return names[code];
+ if(/^Key[A-Z]$/.test(code))return code.slice(3);
+ if(/^Digit[0-9]$/.test(code))return code.slice(5);
+ if(/^Numpad[0-9]$/.test(code))return 'Num '+code.slice(6);
+ return code;
+}
+function keyListLabel(a){return prefs.keys[a].filter(Boolean).map(keyLabel).join(' / ')}
+var keyListening=null,keyListenTimer=null;
+function setKeysStatus(t){var el=$('keysStatus');if(el)el.textContent=t||''}
+function renderKeys(){
+ [['p1','keysP1'],['p2','keysP2'],['pause','keysPause']].forEach(function(pair){
+  var box=$(pair[1]);if(!box)return;box.innerHTML='';
+  prefs.keys[pair[0]].forEach(function(code,slot){
+   var b=document.createElement('button');b.type='button';b.className='keychip';
+   var listening=keyListening&&keyListening.action===pair[0]&&keyListening.slot===slot;
+   if(listening)b.classList.add('listening');
+   b.textContent=listening?'Press a key…':keyLabel(code);
+   b.setAttribute('aria-label',KEY_ACTIONS[pair[0]]+' key '+(slot+1)+': '+keyLabel(code)+'. Tap, then press a new key.');
+   b.addEventListener('click',function(){startKeyListen(pair[0],slot)});
+   box.appendChild(b);
+  });
+ });
+ var t=$('keysToggle');
+ if(t&&$('keysPanel').classList.contains('hidden'))t.textContent='⌨️ Keys: '+keyListLabel('p1')+' ▸';
+}
+function stopKeyListen(){keyListening=null;if(keyListenTimer){clearTimeout(keyListenTimer);keyListenTimer=null}renderKeys()}
+function startKeyListen(action,slot){
+ if(keyListening&&keyListening.action===action&&keyListening.slot===slot){stopKeyListen();setKeysStatus('');return}
+ keyListening={action:action,slot:slot};renderKeys();
+ setKeysStatus('Press a key for '+KEY_ACTIONS[action]+' — Esc cancels'+(prefs.keys[action].filter(Boolean).length>1?', Delete clears it.':'.'));
+ if(keyListenTimer)clearTimeout(keyListenTimer);
+ keyListenTimer=setTimeout(function(){if(keyListening){stopKeyListen();setKeysStatus('')} },10000);
+}
+function keyBlocked(code){
+ return ['Tab','Enter','NumpadEnter','CapsLock','ContextMenu','MetaLeft','MetaRight','OSLeft','OSRight','PrintScreen','ScrollLock','Pause','Insert','Home','End','PageUp','PageDown'].indexOf(code)>=0||/^F[0-9]{1,2}$/.test(code)||/^(Browser|Media|Volume|Launch|Power|Sleep|WakeUp)/.test(code);
+}
+document.addEventListener('keydown',function(e){
+ if(!keyListening)return;
+ e.preventDefault();e.stopPropagation();
+ if(e.repeat)return;
+ var action=keyListening.action,slot=keyListening.slot;
+ if(e.code==='Escape'){stopKeyListen();setKeysStatus('Cancelled — keys unchanged.');return}
+ if(e.code==='Delete'||e.code==='Backspace'){
+  if(prefs.keys[action].filter(Boolean).length<=1){setKeysStatus(KEY_ACTIONS[action]+' needs at least one key.');return}
+  prefs.keys[action][slot]='';savePrefs();stopKeyListen();setKeysStatus(KEY_ACTIONS[action]+' key cleared.');return;
+ }
+ if(!e.code||keyBlocked(e.code)){setKeysStatus('That key can\'t be used — try another.');return}
+ var old=prefs.keys[action][slot],swapped='';
+ ['p1','p2','pause'].forEach(function(a){prefs.keys[a].forEach(function(c,i){
+  if(c===e.code&&!(a===action&&i===slot)){prefs.keys[a][i]=old;swapped=KEY_ACTIONS[a];}
+ })});
+ prefs.keys[action][slot]=e.code;savePrefs();stopKeyListen();
+ setKeysStatus(KEY_ACTIONS[action]+' is now '+keyLabel(e.code)+(swapped?' — swapped with '+swapped+' ('+keyLabel(old)+').':'.'));
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+},true);
+(function wireKeys(){
+ var t=$('keysToggle'),panel=$('keysPanel');
+ if(t&&panel)t.addEventListener('click',function(){
+  var open=panel.classList.toggle('hidden')===false;
+  t.setAttribute('aria-expanded',open?'true':'false');
+  t.textContent=open?'⌨️ Keys ▾':'⌨️ Keys: '+keyListLabel('p1')+' ▸';
+  if(!open&&keyListening)stopKeyListen();
+ });
+ var r=$('keysReset');
+ if(r)r.addEventListener('click',function(){
+  prefs.keys={p1:KEY_DEFAULTS.p1.slice(),p2:KEY_DEFAULTS.p2.slice(),pause:KEY_DEFAULTS.pause.slice()};
+  savePrefs();stopKeyListen();setKeysStatus('Default keys restored: P1 Space / W · P2 ↑ / L · Pause P.');
+ });
+ renderKeys();
+})();
 var best={easy:0,medium:0,hard:0,endlessEasy:0,endlessMedium:0,endlessHard:0};
 try{var sb=JSON.parse(localStorage.getItem(BEST_KEY)||'null');if(sb)for(var d in best)best[d]=sb[d]|0}catch(e){}
 function saveBest(){try{localStorage.setItem(BEST_KEY,JSON.stringify(best))}catch(e){}}
@@ -931,7 +1038,7 @@ function syncHud(){
  $('ctlPause').textContent=G.state==='paused'?'▶️ Keep going':'⏸️ Pause';
  var two=$('twoPlayerControls');if(two)two.classList.toggle('hidden',ps.length<2||G.mode!=='human');
  var hint=$('controlsHint');
- if(hint)hint.textContent=ps.length>1?(G.mode==='bot'?'👆 Tap / Space to pop — beat the 🤖 Bot! · P pauses':G.mode==='relay'?'👆 Tap / Space to pop — race your friend! · P pauses':'P1: left tap / Space / W · P2: right tap / ↑ / L · P pauses'):'👆 Tap / click / Space to pop · P pauses';
+ if(hint)hint.textContent=ps.length>1?(G.mode==='bot'?'👆 Tap / '+keyListLabel('p1')+' to pop — beat the 🤖 Bot! · '+keyListLabel('pause')+' pauses':G.mode==='relay'?'👆 Tap / '+keyListLabel('p1')+' to pop — race your friend! · '+keyListLabel('pause')+' pauses':'P1: left tap / '+keyListLabel('p1')+' · P2: right tap / '+keyListLabel('p2')+' · '+keyListLabel('pause')+' pauses'):'👆 Tap / click / '+keyListLabel('p1')+' to pop · '+keyListLabel('pause')+' pauses';
 }
 function scrollToGame(){
  try{var t=$('game').getBoundingClientRect().top+window.scrollY-8;
@@ -1330,16 +1437,20 @@ canvas.addEventListener('pointerdown',function(e){
  var el=$(pair[0]);if(!el)return;
  el.addEventListener('pointerdown',function(e){e.preventDefault();doFlap(pair[1])});
 });
+function pauseKey(){
+ if(G&&G.mode==='relay'&&NET.role==='guest')relaySend({t:'pause'});else togglePause();
+}
 document.addEventListener('keydown',function(e){
  var tag=(e.target&&e.target.tagName)||'';
  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
  if($('game').classList.contains('hidden'))return;
+ if(e.repeat)return;
  if(G&&playersOf(G).length>1&&G.mode==='human'){
-  if(e.code==='Space'||e.code==='KeyW'){e.preventDefault();doFlap(0)}
-  else if(e.code==='ArrowUp'||e.code==='KeyL'){e.preventDefault();doFlap(1)}
-  else if(e.code==='KeyP'){togglePause()}
- }else if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();doFlap(0)}
- else if(e.code==='KeyP'){togglePause()}
+  if(prefs.keys.p1.indexOf(e.code)>=0){e.preventDefault();doFlap(0)}
+  else if(prefs.keys.p2.indexOf(e.code)>=0){e.preventDefault();doFlap(1)}
+  else if(prefs.keys.pause.indexOf(e.code)>=0){e.preventDefault();pauseKey()}
+ }else if(prefs.keys.p1.indexOf(e.code)>=0||prefs.keys.p2.indexOf(e.code)>=0){e.preventDefault();doFlap(0)}
+ else if(prefs.keys.pause.indexOf(e.code)>=0){e.preventDefault();pauseKey()}
 });
 document.addEventListener('visibilitychange',function(){
  if(document.hidden&&G&&(G.state==='playing'||G.state==='countdown')&&!(G.mode==='relay'&&NET.role==='guest')){G.pausedFrom=G.state;G.state='paused';saveRun();unlockScreen();syncHud();setStatus('⏸️ Paused — tap ▶️ Keep going');if(G.mode==='relay')relayBroadcastState(true)}
@@ -1835,7 +1946,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.6 -->
+<!-- PopMash Support & Suggest popup v1.3.7 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1863,7 +1974,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.3.7', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

@@ -1,4 +1,6 @@
-# PopMash Kernal Pop v1.3.6 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.3.7 — LIVE https://kernalpop.pages.dev/
+
+**v1.3.7:** ⌨️ **Remappable desktop keys** (Gregory Dec 25, 2026) — new collapsed ⌨️ Keys box on the home screen: tap a key chip (Pop Player 1 Space/W, Pop Player 2 ↑/L, Pause P), then press any key to set it; Esc cancels, Delete clears a spare slot, picking a key another action uses swaps them so nothing loses its key, Reset restores defaults. Saved in prefs on the device; in-game hint and How to Play show the current/default keys accurately. Holding a key no longer auto-repeats pops/pauses.
 
 **v1.3.6:** 🌽🎲 **Randomized corn falls** (Gregory Dec 25, 2026) — every cob now falls its own way: random start height (fast cobs start higher, never unfairly low), random fall speed per cob (Easy ×0.55–1.35 · Medium ×0.6–1.5 · Hard ×0.65–1.6 of tier base, still +75% near butter / +120% endless), fall speed surges and eases mid-drop, sideways sway, random tilt/tumble and cob size. Obstacle spacing jittered (min gap 232–244px by difficulty, so reaction time stays fair) and never 3 of a kind in a row — no corn/stalk walls. Hearts/win targets unchanged.
 **v1.3.5:** 🥇🥈🥉 **Leaderboard medals** (Gregory Dec 25, 2026) — 1st 🥇 + 👑 crown beside the name, 2nd 🥈, 3rd 🥉, everyone else 🏆.
