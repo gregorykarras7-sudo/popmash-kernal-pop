@@ -1,5 +1,9 @@
-# PopMash Kernal Pop v1.3.9 — LIVE https://kernalpop.pages.dev/
+# PopMash Kernal Pop v1.4.1 — LIVE https://kernalpop.pages.dev/
 
+
+**v1.4.1:** 💔 **Hard last heart takes 2 hits** (Gregory Dec 25, 2026) — on Hard, a hit at 1 heart left costs ½ heart (shown as 💔 in HUD/canvas/end screen, status says −½), and the next hit ends the run. Applies to cob/stalk and leaf hits, solo and race.
+
+**v1.4.0:** 🤖 **Bot skill by difficulty** (Gregory Dec 25, 2026) — Easy bot unchanged. Medium bot is decent: faster reactions, partly predicts falling corn/leaves, aims nearer the middle of stalk gaps, fewer fluffed flaps. Hard bot is really good: fastest reactions, fully predicts corn fall + leaf paths, centres stalk gaps allowing for tip creep, lines up for the next obstacle, won't chase hearts/Butter Boosts into danger, ground/ceiling guards, almost never misses a flap.
 
 **v1.3.9:** 🐌🚀 **Everything falls at its own speed** (Gregory Dec 25, 2026) — corn fall variance widened a lot per difficulty (Easy ×0.30–1.85, Medium ×0.35–2.0, Hard ×0.40–2.1, base eased so the average stays fair; fastest cobs start near the top). Stars now drift/rise/sink at individual speeds and bounce in bounds, stalk tips creep in/out at their own pace, race hearts sink/rise individually, leaves flutter down with per-leaf fall rates, and the Butter Boost drop speed ranges much wider (225–535 px/s).
 **v1.3.8:** 📖 **Plain-words legend** (Gregory Dec 25, 2026) — the cryptic symbol-only race chips (🏁 ❤️ · 🏁 🍃 · 🏁 🧈) are gone. Home + in-game legends now group chips under “🍿 Solo game” and “🏁 Race only — 2 Player”, each chip a full short sentence (get past a cob/stalk +1, star +1 extra, hit = lose 1 heart, butter = WIN; race heart +1 health, leaf hit −1 heart, Butter Boost +1 and a push forward, first to butter wins / back of screen = lose). Chips wrap instead of overflowing on phones.

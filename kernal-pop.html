@@ -110,6 +110,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li eat">🌽🌿 Get past a corn cob or stalk: <b>+1 point</b></span>
 <span class="li bonus">🌟 Grab a star: <b>+1 extra point</b></span>
 <span class="li hurt">💥 Hit a cob or stalk: <b>lose 1 heart</b></span>
+ <span class="li hurt">🚀 Hard, last heart: <b>2 hits — 💔 half heart after the first</b></span>
 <span class="li bonus">🧈 Fly into the butter at the end: <b>you WIN!</b></span>
 <div class="legend-head">🏁 Race only — 2 Player</div>
 <span class="li bonus">❤️ Grab a floating heart: <b>+1 health</b></span>
@@ -174,8 +175,8 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <li>Hit Play, then <b>👆 Tap to start</b> — the <b>3 · 2 · 1</b> countdown waits for your tap, then proceeds. After that, tap the screen, click, or press your Pop key (Space by default — change it in ⌨️ Keys above) to pop up. Gravity pulls you down between taps.</li>
 <li>🌽 Raw corn cobs fall as they come at you — every cob falls at its own speed — some drift down slowly, some drop fast — random start height, sway and tumble; stars drift up or down at their own speeds too, and stalk tips creep in and out, faster on harder levels and faster again near the butter — dodge them. 🌿 Corn stalks come in random sizes from the floor and the ceiling — fly over the floor stalks and under the ceiling stalks. Each obstacle is +1, 🌟 stars float near most obstacles — sometimes two in a row — for +1 extra each. The counters above the board track your 🌟 +1 stars and 🌿 stalks passed.</li>
 <li>🧈 After the last obstacle is the butter — fly into it to win! Easy 10 obstacles · Medium 15 · Hard 20.</li>
-<li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. Hitting the ground ends the run.</li>
-<li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart, big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
+<li>❤️ Hearts: Easy 3 · Medium 2 · Hard 1. Hitting a corn cob or stalk costs 1 heart and you flash safe for a moment; lose your last heart and the run ends. 🚀 On Hard your last heart is tougher: a hit there costs only ½ heart (shown as 💔), so it takes 2 hits to finish you. Hitting the ground ends the run.</li>
+<li>😌 Easy: 3 hearts, small obstacles, slow-falling corn. 🪽 Medium: 2 hearts, classic. 🚀 Hard: 1 heart (last heart takes 2 hits, ½ each), big obstacles, fast-falling corn. Corn falls faster as you near the butter.</li>
 <li>🏁 <b>2 Player Race:</b> 🤖 Vs Bot, 👥 Human on the same screen (P1 taps left or presses their Pop keys — Space / W by default; P2 taps right or presses ↑ / L — change them in ⌨️ Keys above, or use the big POP buttons), or 🔗 Friend Room online (human only, no bots, 💬 room chat included). Hearts still apply to everyone. Random ❤️ hearts float by in races — grab one for +1 health. 🍃 Leaves shoot out from the stalks (not popcorn!) and must be dodged; there are more of them, moving faster, on Medium and especially Hard. Rarely, a 🧈 <b>Butter Boost</b> (small butter) falls fast from the top — catch it to clear a slow-down, surge forward and flash safe briefly. Hitting an obstacle or a leaf costs a heart and slows you down; getting stuck behind one drags you toward the back. Hit the back of the screen and you fail — the other racer wins. First to the butter also wins.</li>
 <li>♾️ <b>Endless:</b> locked until you beat Easy, Medium <b>and</b> Hard solo (reach the 🧈 butter on each). Then tap ♾️ ENDLESS — no butter and no finish: obstacles keep coming and keep counting, corn falls faster and faster, and you play for a high score. Hearts still count for your difficulty. A 🏆 appears under each difficulty you've beaten.</li>
 <li>🥉 Bronze at 10 · 🥈 Silver at 25 · 🥇 Gold at 50.</li>
@@ -247,6 +248,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <span class="li eat">🌽🌿 Get past a corn cob or stalk: <b>+1 point</b></span>
 <span class="li bonus">🌟 Grab a star: <b>+1 extra point</b></span>
 <span class="li hurt">💥 Hit a cob or stalk: <b>lose 1 heart</b></span>
+ <span class="li hurt">🚀 Hard, last heart: <b>2 hits — 💔 half heart after the first</b></span>
 <span class="li bonus">🧈 Fly into the butter at the end: <b>you WIN!</b></span>
 <div class="legend-head">🏁 Race only — 2 Player</div>
 <span class="li bonus">❤️ Grab a floating heart: <b>+1 health</b></span>
@@ -279,12 +281,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.3.9</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.1</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.3.9';
+var APP_VERSION='v1.4.1';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -370,33 +372,119 @@ function beginCountdown(g){ // 👆 counter waits on 'Tap to start', then procee
  if(!g||g.state!=='ready')return false;
  g.state='countdown';g.countdown=3;return true;
 }
+function hitDamage(g,pl){return g.difficulty==='hard'&&pl.hearts<=1?0.5:1} // 🚀 Hard: last heart takes 2 hits (½ heart each, Gregory Dec 25)
 function failPlayer(g,idx,cause){
  var ps=playersOf(g),pl=ps[idx];pl.alive=false;pl.cause=cause;g.cause=cause;
  if(ps.length>1){g.winner=idx===0?1:0;g.state='over';}
  else{g.winner=-1;g.state='over';}
  syncLegacy(g);return g;
 }
-function botStep(g,pl,dt){
+function botStep(g,pl,dt){ // 🤖 Easy bot unchanged; Medium decent, Hard really good (Gregory Dec 25)
  if(g.mode!=='bot'||!pl.alive)return;
  pl.botThink-=dt;if(pl.botThink>0)return;
- pl.botThink=g.difficulty==='hard'?0.05:g.difficulty==='medium'?0.08:0.12;
- var target=H/2-30,next=null;
- for(var i=0;i<g.obstacles.length;i++){var p=g.obstacles[i];if(p.x+(p.halfW||p.r)>pl.x-BIRD_R){next=p;break}}
+ var hard=g.difficulty==='hard',med=g.difficulty==='medium';
+ pl.botThink=hard?0.03:med?0.05:0.12; // faster reactions on Medium/Hard
+ var target=H/2-30,next=null,nextIdx=-1;
+ for(var i=0;i<g.obstacles.length;i++){var p=g.obstacles[i];if(p.x+(p.halfW||p.r)>pl.x-BIRD_R){next=p;nextIdx=i;break}}
+ function safeTarget(o){ // where to fly for obstacle o; Medium/Hard predict where it will be
+  if(o.kind==='stalk'){
+   var len=o.len+(hard?(o.growAmp||0):med?(o.growAmp||0)*0.5:0); // Hard allows for the tip creeping out
+   var old=o.side==='bottom'?H-GROUND-o.len-72:o.len+72;
+   var centre=o.side==='bottom'?(H-GROUND-len)/2:(len+H-GROUND)/2; // middle of the open gap
+   return hard?centre:med?old+(centre-old)*0.65:old;
+  }
+  if(!hard&&!med)return o.y+(pl.y<o.y?-92:92);
+  var t=Math.max(0,Math.min(2.5,(o.x-pl.x)/Math.max(60,speedOf(g))));
+  var predY=Math.min(H-GROUND-o.r-4,o.y+fallSpeedOf(g,o)*t*(hard?1:0.6)); // Hard fully predicts the fall, Medium partly
+  var clear=o.r+BIRD_R+(hard?36:26);
+  var above=predY-clear,below=predY+clear+(hard?74:60); // a flap rises ~72px, so the under-route needs that much more room
+  if(above<64)return below;
+  if(below>H-GROUND-64)return above;
+  return Math.abs(pl.y-above)<Math.abs(pl.y-below)?above:below; // take the nearer safe side
+ }
  if(g.butter&&(!next||g.butter.x<next.x+80))target=g.butter.y;
  else if(next){
-  if(next.kind==='stalk')target=next.side==='bottom'?H-GROUND-next.len-72:next.len+72;
-  else target=next.y+(pl.y<next.y?-92:92);
+  target=safeTarget(next);
+  if(hard&&next.x-pl.x<110&&g.obstacles[nextIdx+1]){ // Hard already lines up for the one after
+   var after=safeTarget(g.obstacles[nextIdx+1]);
+   target=target+(after-target)*0.2;
+  }
  }
  var hurtHeart=null,nearLeaf=null;
  (g.pickups||[]).forEach(function(h){if(h.x>pl.x&&h.x<pl.x+280&&(!hurtHeart||h.x<hurtHeart.x))hurtHeart=h});
  (g.leaves||[]).forEach(function(l){if(l.x>pl.x&&l.x<pl.x+200&&Math.abs(l.y-pl.y)<100&&(!nearLeaf||l.x<nearLeaf.x))nearLeaf=l});
  var nearButter=null;(g.butters||[]).forEach(function(b){if(b.x>pl.x-30&&b.x<pl.x+240&&(!nearButter||b.x<nearButter.x))nearButter=b});
- if(nearButter)target=nearButter.y;
- if(pl.hearts<DIFFS[g.difficulty].hearts&&hurtHeart)target=hurtHeart.y;
- if(nearLeaf)target=nearLeaf.y+(pl.y<nearLeaf.y?-112:112);
+ var obstacleClose=next&&next.x-pl.x<(hard?190:130);
+ if(nearButter&&!(hard&&obstacleClose))target=nearButter.y; // Hard won't dive into an obstacle for a boost
+ if(pl.hearts<DIFFS[g.difficulty].hearts&&hurtHeart&&!(hard&&obstacleClose))target=hurtHeart.y;
+ if(nearLeaf){
+  var leafY=nearLeaf.y;
+  if(hard||med){var lt=Math.max(0,(nearLeaf.x-pl.x)/Math.max(80,-nearLeaf.vx));leafY+=nearLeaf.vy*lt*(hard?1:0.6)} // predict the leaf
+  var dodge=hard?52:med?68:112; // Hard sidesteps a leaf, doesn't lunge across the screen
+  if(!hard&&!med||Math.abs(leafY-pl.y)<dodge+26)target=leafY+(pl.y<leafY?-dodge:dodge+(hard?74:med?60:0));
+ }
+ if(hard||med){ // never let a leaf/heart/boost dodge steer into an obstacle — check the next two, flap rise included
+  for(var oi=0;oi<g.obstacles.length;oi++){
+   var ob=g.obstacles[oi];
+   if(ob.x-pl.x>340||ob.x+(ob.halfW||ob.r)<pl.x-BIRD_R)continue;
+   if(ob.kind==='stalk'){
+    var tip=ob.len+(hard?(ob.growAmp||0):(ob.growAmp||0)*0.5);
+    if(ob.side==='bottom')target=Math.min(target,H-GROUND-tip-52);
+    else target=Math.max(target,tip+(hard?106:90));
+   }else{
+    var ct=Math.max(0,Math.min(2.5,(ob.x-pl.x)/Math.max(60,speedOf(g))));
+    var cPred=Math.min(H-GROUND-ob.r-4,ob.y+fallSpeedOf(g,ob)*ct*(hard?1:0.6));
+    var cClear=ob.r+BIRD_R+(hard?30:22);
+    if(target<cPred&&target>cPred-cClear)target=cPred-cClear;
+    else if(target>=cPred&&target<cPred+cClear+(hard?74:60))target=cPred+cClear+(hard?74:60);
+   }
+  }
+ }
  target=Math.max(58,Math.min(H-GROUND-58,target));
- var mistake=g.difficulty==='hard'?0.01:g.difficulty==='medium'?0.03:0.06;
- if(pl.y+pl.vy*0.12>target+4&&pl.vy>-40&&Math.random()>mistake){pl.vy=FLAP;pl.flaps++}
+ var mistake=hard?0.002:med?0.01:0.06; // Hard almost never fluffs a flap, Medium sometimes
+ var look=hard?0.16:med?0.13:0.12,tol=hard?2:med?3:4,vyGate=hard?-70:med?-55:-40;
+ var want=pl.y+pl.vy*look>target+tol&&pl.vy>vyGate;
+ if(hard){ // 🧠 Hard bot looks ahead: tries flap-now vs flap-later and picks the safest line
+  var sp=speedOf(g),HOR=1.5,DT=1/30;
+  function rollout(delay){
+   var y=pl.y,vy=pl.vy,cost=0;
+   for(var s=0;s<HOR/DT;s++){
+    var tt=s*DT;
+    if(s===delay||(s>delay&&y>target+34&&vy>0))vy=FLAP;
+    vy=Math.min(MAXFALL,vy+GRAV*DT);y+=vy*DT;
+    if(y<BIRD_R+2||y>H-GROUND-BIRD_R-2)cost+=(HOR-tt)*4000;
+    cost+=Math.abs(y-(target-30))*DT*0.03;
+    for(var oi=0;oi<g.obstacles.length;oi++){
+     var ob=g.obstacles[oi],ox=ob.x-sp*tt;
+     if(ox+(ob.halfW||ob.r)<pl.x-BIRD_R-10||ox-(ob.halfW||ob.r)>pl.x+BIRD_R+10)continue;
+     var hit=false;
+     if(ob.kind==='stalk'){
+      var slen=ob.len+(hard?(ob.growAmp||0):(ob.growAmp||0)*0.5),shw=Math.max(14,(ob.halfW||26)-4)+(hard?7:2);
+      var sy0=ob.side==='bottom'?H-GROUND-slen:-20,sy1=ob.side==='bottom'?H-GROUND+20:slen;
+      var nx=Math.max(ox-shw,Math.min(pl.x,ox+shw)),ny=Math.max(sy0,Math.min(y,sy1));
+      var ddx=pl.x-nx,ddy=y-ny;hit=ddx*ddx+ddy*ddy<(BIRD_R-3)*(BIRD_R-3);
+     }else{
+      var cy=Math.min(H-GROUND-ob.r-4,ob.y+fallSpeedOf(g,ob)*tt);
+      var cdx=pl.x-ox,cdy=y-cy,hr=(BIRD_R-3)+ob.r*0.82+(hard?7:2);
+      hit=cdx*cdx+cdy*cdy<hr*hr;
+     }
+     if(hit)cost+=(HOR-tt)*6000;
+    }
+    (g.leaves||[]).forEach(function(l){
+     var lx=l.x+l.vx*tt,ly=l.y+l.vy*tt+0.5*(l.fallAccel||40)*tt*tt;
+     var ldx=pl.x-lx,ldy=y-ly;
+     if(ldx*ldx+ldy*ldy<34*34)cost+=(HOR-tt)*2500;
+    });
+   }
+   return cost;
+  }
+  var bestDelay=999,bestCost=1e18;
+  [0,2,4,6,8,10,13,16,20,26,999].filter(function(d){return hard||d===0||d===6||d===13||d===999}).forEach(function(d){var c=rollout(d);if(c<bestCost){bestCost=c;bestDelay=d}});
+  want=bestDelay===0;
+ }
+ if(hard&&pl.y>H-GROUND-72)want=true; // never splat on the ground
+ if(hard&&pl.y<62)want=false; // never flap into the ceiling
+ if(want&&Math.random()>mistake){pl.vy=FLAP;pl.flaps++}
 }
 function obstacleHit(pl,p){
  if(p.kind==='stalk'){
@@ -518,7 +606,7 @@ function stepGame(g,dt,rng){
    }
    if(hit&&!p.hitBy[j]&&!(pl.invuln>0)){
     p.hitBy[j]=true;if(j===0)p.hitDone=true;
-    pl.hearts--;pl.lastHit=p.kind==='stalk'?'stalk-'+(p.side||'top'):p.kind;g.lastHit=pl.lastHit;
+    pl.hearts-=hitDamage(g,pl);pl.lastHit=p.kind==='stalk'?'stalk-'+(p.side||'top'):p.kind;g.lastHit=pl.lastHit;
     if(pl.hearts<=0){pl.hearts=0;return failPlayer(g,j,pl.lastHit)}
     pl.invuln=1.25;pl.vy=Math.min(pl.vy,-210);
     if(race){pl.slow=1.0;pl.x-=10} // hit = heart + slow + knockback
@@ -549,7 +637,7 @@ function stepGame(g,dt,rng){
     if(ldx*ldx+ldy*ldy<(BIRD_R+13)*(BIRD_R+13))leafHit=l;
    });
    if(leafHit){
-    leafHit.got=true;pl.hearts--;pl.lastHit='leaf';g.lastHit='leaf';
+    leafHit.got=true;pl.hearts-=hitDamage(g,pl);pl.lastHit='leaf';g.lastHit='leaf';
     if(pl.hearts<=0){pl.hearts=0;return failPlayer(g,j,'leaf')}
     pl.invuln=1.25;pl.vy=Math.min(pl.vy,-210);pl.slow=1.0;pl.x-=10;pl.stuck=true;
    }
@@ -935,7 +1023,7 @@ function draw(){
     var lab=(idx===0?'P1':'P2')+(pl.slow>0?' 🐌':'');
     c.strokeText(lab,pl.x,pl.y-34);c.fillStyle=idx===0?'#ffd23c':'#7be9ff';c.fillText(lab,pl.x,pl.y-34);
     c.font='900 13px system-ui,sans-serif';
-    c.fillText('❤️'.repeat(Math.max(0,pl.hearts))+'🖤'.repeat(Math.max(0,pl.maxHearts-pl.hearts)),pl.x,pl.y+40);
+    c.fillText(heartsText(pl),pl.x,pl.y+40);
    }
   });
   c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=8;c.strokeStyle='rgba(6,8,32,.75)';
@@ -956,7 +1044,7 @@ function draw(){
    var prog=G.endless?'♾️ '+(G.obstaclesPassed||0)+' obstacles':'🧈 '+(G.obstaclesPassed||0)+'/'+G.goal;
    c.strokeText(prog,W/2,104);c.fillStyle='#ffd93c';c.fillText(prog,W/2,104);
    var maxH2=G.maxHearts||DIFFS[G.difficulty].hearts,curH2=G.hearts==null?maxH2:G.hearts;
-   c.font='900 20px system-ui,sans-serif';c.fillText('❤️'.repeat(Math.max(0,curH2))+'🖤'.repeat(Math.max(0,maxH2-curH2)),W/2,130);
+   c.font='900 20px system-ui,sans-serif';c.fillText(heartsText({hearts:curH2,maxHearts:maxH2}),W/2,130);
    c.font='900 17px system-ui,sans-serif';
    var scnt='🌟 +1 × '+(ps[0].stars||0)+'   🌿 Stalks '+(ps[0].stalksPassed||0);
    c.strokeText(scnt,W/2,154);c.fillStyle='#fff';c.fillText(scnt,W/2,154);
@@ -1029,7 +1117,7 @@ function syncHome(){
  $('btnResume').classList.toggle('hidden',!hasSave);
 }
 function setStatus(t){$('status').textContent=t}
-function heartsText(pl){return '❤️'.repeat(Math.max(0,pl.hearts))+'🖤'.repeat(Math.max(0,pl.maxHearts-pl.hearts))}
+function heartsText(pl){var full=Math.floor(Math.max(0,pl.hearts)),half=pl.hearts-full>=0.5;return '❤️'.repeat(full)+(half?'💔':'')+'🖤'.repeat(Math.max(0,pl.maxHearts-full-(half?1:0)))} // 💔 = half heart left
 function syncHud(){
  if(!G)return;
  var ps=playersOf(G);
@@ -1275,11 +1363,11 @@ function loop(ts){
    }
    if(pl.hearts>prev.hearts&&G.state==='playing'){
     sfx('star');popParticles(pl.x,pl.y,18,'#ff6b9a');syncHud();
-    setStatus('❤️ '+pl.name+' +1 health! '+pl.hearts+' hearts');
+    setStatus('❤️ '+pl.name+' +1 health! '+(pl.hearts%1?'1½':pl.hearts)+' hearts');
    }
    if(pl.hearts<prev.hearts&&G.state==='playing'){
     sfx('die');popParticles(pl.x,pl.y,18,pl.lastHit==='leaf'?'#8dff9a':'#ff5f7a');syncHud();
-    setStatus((pl.lastHit==='leaf'?'🍃 ':'💥 ')+pl.name+' ouch! −1 ❤️ — '+pl.hearts+' left'+(playersOf(G).length>1?' · slowed 🐌':'')); 
+    setStatus((pl.lastHit==='leaf'?'🍃 ':'💥 ')+pl.name+' ouch! '+(prev.hearts-pl.hearts===0.5?'−½ 💔':'−1 ❤️')+' — '+(pl.hearts===0.5?'½ heart':pl.hearts)+' left'+(playersOf(G).length>1?' · slowed 🐌':'')); 
    }
   });
   if(G.mode==='relay'&&NET.role==='host')relayBroadcastState(false);
@@ -1960,7 +2048,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.9 -->
+<!-- PopMash Support & Suggest popup v1.4.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1988,7 +2076,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.3.9', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.4.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
