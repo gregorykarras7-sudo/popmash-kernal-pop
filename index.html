@@ -281,12 +281,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.1</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.2</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.1';
+var APP_VERSION='v1.4.2';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -1486,7 +1486,7 @@ $('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('chatSen
 document.querySelectorAll('[data-chat]').forEach(function(b){b.addEventListener('click',function(){sendChat(b.getAttribute('data-chat'))})});
 function tapBind(el,fn){var lastPointer=0;
  el.addEventListener('pointerdown',function(e){lastPointer=Date.now();fn(e)});
- el.addEventListener('click',function(e){if(Date.now()-lastPointer<500)return;fn(e)});}
+ el.addEventListener('click',function(e){if(e.detail!==0&&lastPointer&&Date.now()-lastPointer<3000){lastPointer=0;return;}fn(e)});}
 function playFromHome(){
  if(prefs.race==='relay'){setRoomStatus('🔗 Create a room or join with a code — human only.');$('btnCreateRoom').focus();return}
  disconnectRelay();clearSave();startRun();
@@ -1864,7 +1864,7 @@ function switchTrack(){ /* cycles tracks only (wraps) — never turns music off;
   if(on){stop();start();}
 }
 function cycle(){switchTrack();} /* back-compat alias: track-only now, no Off state */
-function unlock(){if(!on||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
+function unlock(e){if(e&&e.target&&e.target.closest&&e.target.closest('[data-music-btn],[data-master-sound-btn]'))return;if(!on||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
   if(started&&ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume(); else start();}
 document.addEventListener('pointerdown',unlock);
 document.addEventListener('touchend',unlock);
@@ -1984,7 +1984,7 @@ function buildPrompt(){
  var el=document.createElement("div");
  el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Save your score to the leaderboard?");
  el.style.cssText="position:fixed;inset:0;background:rgba(4,6,26,.82);display:none;align-items:center;justify-content:center;z-index:99990;padding:16px;box-sizing:border-box;font-family:inherit";
- el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
+ el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;max-height:92dvh;overflow:auto;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
  '<div style="font-size:52px;line-height:1">🏆</div>'+
  '<div id="pmlb-win-ask"><h3 style="margin:8px 0 6px;font-size:24px">You win!</h3>'+
  '<p style="margin:0 0 6px;font-size:17px">Save your score to the leaderboard?</p>'+
@@ -2048,7 +2048,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.4.1 -->
+<!-- PopMash Support & Suggest popup v1.4.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -2076,7 +2076,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.4.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.4.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -2158,6 +2158,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
   try{var bp=JSON.parse(JSON.stringify(payload));bp._subject='[PopMash backup] '+payload._subject;fetch('https://formsubmit.co/ajax/'+BACKUP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(bp)}).catch(function(){});}catch(e){}
   var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
   btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+  var pmfSendTimeout=setTimeout(function(){if(btn.disabled&&btn.textContent==='Sending…'){btn.disabled=false;btn.textContent='Send';st.textContent='That took too long — check your connection and try again.';var fb=document.getElementById('pmfFallback');if(fb)fb.classList.add('show');}},15000);
   document.getElementById('pmfFallback').classList.remove('show');
   fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
    .then(function(r){return r.json().catch(function(){return {};});})
@@ -2257,7 +2258,7 @@ function open(){if(ov)return;
  ov.appendChild(card);
  ov.addEventListener('click',function(e){if(e.target===ov)close()});
  var tx=null;card.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
- card.addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-45)next();else if(dx>45)show(i-1)},{passive:true});
+ card.addEventListener('touchend',function(e){if(tx==null)return;if(e.target.closest&&e.target.closest('button')){tx=null;return;}var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-45)next();else if(dx>45)show(i-1)},{passive:true});
  document.body.appendChild(ov);document.addEventListener('keydown',keys);show(0);if(window.PMNarrate)PMNarrate.scan();}
 var btn=el('button',null,'👋 Welcome & Rules');btn.type='button';
 btn.style.cssText='display:block;margin:18px auto;padding:12px 20px;border-radius:999px;border:2px solid #ffd23f;background:#17172a;color:#fff8ec;font-weight:800;font-size:15px;cursor:pointer';
