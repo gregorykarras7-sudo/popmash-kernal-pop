@@ -15,7 +15,7 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Pop</a><div id="ver">VR v1.1.0</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Pop</a><div id="ver">VR v1.1.1</div>
 <div id="ui"><h1>KERNAL POP <span class="gold">VR</span></h1>
 <div class="sub">🍿 Pop the falling popcorn with your controller ray + trigger. 🧈 Butter = bonus · ❤️ = extra heart. Don't pop the 🌿 stalks or 💣 bombs — and don't let popcorn hit the floor!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
@@ -50,8 +50,54 @@ function textPanel(w,h){const c=document.createElement('canvas');c.width=1024;c.
 const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
 const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
 return{mesh,c,x:c.getContext('2d'),tex}}
-const sign=textPanel(5.2,.95);sign.mesh.position.set(0,4.35,-5.4);scene.add(sign.mesh);
-(function(){const x=sign.x;x.textAlign='center';x.shadowColor='#ff2d96';x.shadowBlur=34;x.fillStyle='#fff';__fitLine(x,'🍿 KERNAL POP VR',970,'900',118);x.fillText('🍿 KERNAL POP VR',512,128);sign.tex.needsUpdate=true})();
+/* Prominent thumbnail banner: drawn canvas (thumbnail art + exact title + PopMash), in-world only. */
+(function(){const c=document.createElement('canvas');c.width=1536;c.height=512;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,1536,512);g.addColorStop(0,'#160a3a');g.addColorStop(.55,'#3d0a4e');g.addColorStop(1,'#082a5e');
+x.beginPath();if(x.roundRect)x.roundRect(10,10,1516,492,54);else x.rect(10,10,1516,492);
+x.fillStyle=g;x.fill();x.lineWidth=14;x.strokeStyle='#ffd23c';x.stroke();
+x.beginPath();if(x.roundRect)x.roundRect(34,34,1468,444,40);else x.rect(34,34,1468,444);
+x.lineWidth=5;x.strokeStyle='#ff2d96';x.stroke();
+x.save();x.beginPath();if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.clip();
+const tg=x.createLinearGradient(0,54,0,458);tg.addColorStop(0,'#0b1e5e');tg.addColorStop(1,'#5e0a3a');
+x.fillStyle=tg;x.fillRect(54,54,430,404);
+
+/* thumbnail: popcorn bucket, butter, stalk, stars */
+[[110,110],[200,80],[300,100],[400,90],[150,180],[430,190],[90,250]].forEach(p=>{
+ x.fillStyle='#fff';x.beginPath();x.arc(p[0],p[1],7,0,7);x.fill();});
+x.strokeStyle='#2e9e4f';x.lineWidth=16;x.beginPath();x.moveTo(432,458);x.quadraticCurveTo(420,300,438,170);x.stroke();
+x.fillStyle='#37c95e';[[438,210,-1],[434,290,1],[430,360,-1]].forEach(l=>{
+ x.save();x.translate(l[0],l[1]);x.rotate(l[2]*.8);x.beginPath();
+ x.ellipse(l[2]*52,0,62,20,0,0,7);x.fill();x.restore();});
+[[150,215,58],[225,175,68],[305,205,62],[365,240,50],[190,255,55],[285,262,58]].forEach(p=>{
+ x.fillStyle='#fff3c4';x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill();
+ x.fillStyle='#ffd23c';x.beginPath();x.arc(p[0],p[1]+12,p[2]*.42,0,7);x.fill();});
+x.save();x.translate(262,150);x.rotate(-.18);x.fillStyle='#ffd23c';x.fillRect(-62,-34,124,68);
+x.fillStyle='#fff0a0';x.fillRect(-62,-34,124,22);x.restore();
+x.beginPath();x.moveTo(112,282);x.lineTo(412,282);x.lineTo(368,458);x.lineTo(156,458);x.closePath();
+x.fillStyle='#ffffff';x.fill();x.save();x.clip();x.fillStyle='#e91e63';
+[150,230,310,390].forEach(sx=>x.fillRect(sx-26,282,52,176));x.restore();
+x.fillStyle='#ffd23c';x.fillRect(100,262,324,34);
+x.restore();
+x.lineWidth=6;x.strokeStyle='#ffd23c';x.beginPath();
+if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.stroke();
+function fit(t,maxW,weight,size){let s=size;x.font=weight+' '+s+'px system-ui,sans-serif';
+ while(x.measureText(t).width>maxW&&s>20){s-=4;x.font=weight+' '+s+'px system-ui,sans-serif'}return s}
+x.textAlign='left';x.textBaseline='alphabetic';
+x.fillStyle='#ffd23c';fit('🍿 PopMash',940,'900',66);x.fillText('🍿 PopMash',540,128);
+x.shadowColor='#ff2d96';x.shadowBlur=30;x.fillStyle='#ffffff';
+fit('Kernal Pop',945,'900',158);x.fillText('Kernal Pop',536,286);x.shadowBlur=0;
+x.fillStyle='#ffe9a8';fit('Pop the falling popcorn — dodge stalks & bombs!',940,'800',52);x.fillText('Pop the falling popcorn — dodge stalks & bombs!',540,372);
+x.fillStyle='#ff2d96';x.beginPath();if(x.roundRect)x.roundRect(540,398,210,62,31);else x.rect(540,398,210,62);x.fill();
+x.fillStyle='#ffffff';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.fillText('🥽 VR',645,442);
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+const frame=new THREE.Mesh(new THREE.PlaneGeometry(5.4+.16,1.8+.16),
+ new THREE.MeshBasicMaterial({color:0x1a0b2e}));
+frame.position.set(0,4.42,-5.7-.03);frame.rotation.y=0;scene.add(frame);
+const banner=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.8),
+ new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+banner.position.set(0,4.42,-5.7);banner.rotation.y=0;banner.name='popmash-thumbnail-banner';
+scene.add(banner);})();
+
 const hud=textPanel(3.4,.78);hud.mesh.position.set(0,3.28,-4.15);scene.add(hud.mesh);
 const btn=textPanel(2.3,.72);btn.mesh.position.set(0,1.55,-3.35);btn.mesh.userData.isButton=true;scene.add(btn.mesh);
 let state='menu',score=0,hearts=3,best=+(localStorage.getItem('kernalpop-vr-best')||0),spawnT=0,elapsed=0,combo=0;

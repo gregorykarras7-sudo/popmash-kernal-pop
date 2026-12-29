@@ -1,6 +1,8 @@
 
 
 
+**v1.4.9:** 🥽 **Kernal Pop VR v1.1.1 — thumbnail banner**: big drawn-canvas banner over the play zone (popcorn bucket thumbnail, “Kernal Pop” + PopMash) replacing the plain text sign.
+
 **v1.4.1:** 💔 **Hard last heart takes 2 hits** (Gregory Dec 25, 2026) — on Hard, a hit at 1 heart left costs ½ heart (shown as 💔 in HUD/canvas/end screen, status says −½), and the next hit ends the run. Applies to cob/stalk and leaf hits, solo and race.
 
 **v1.4.0:** 🤖 **Bot skill by difficulty** (Gregory Dec 25, 2026) — Easy bot unchanged. Medium bot is decent: faster reactions, partly predicts falling corn/leaves, aims nearer the middle of stalk gaps, fewer fluffed flaps. Hard bot is really good: fastest reactions, fully predicts corn fall + leaf paths, centres stalk gaps allowing for tip creep, lines up for the next obstacle, won't chase hearts/Butter Boosts into danger, ground/ceiling guards, almost never misses a flap.
