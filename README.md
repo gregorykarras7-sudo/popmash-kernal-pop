@@ -1,4 +1,4 @@
-# PopMash Kernal Pop v1.4.1 — LIVE https://kernalpop.pages.dev/
+
 
 
 **v1.4.1:** 💔 **Hard last heart takes 2 hits** (Gregory Dec 25, 2026) — on Hard, a hit at 1 heart left costs ½ heart (shown as 💔 in HUD/canvas/end screen, status says −½), and the next hit ends the run. Applies to cob/stalk and leaf hits, solo and race.
@@ -120,3 +120,4 @@ butter spawns past final obstacle, no-tap ground death verified. jsdom click-thr
 support/suggest popups, donate, narrate button, music buttons, home links — pass
 (one test-stub AudioContext error in music module, not a game bug).
 Not real-phone tested — Gregory proofing = launch gate.
+- v1.4.8 — 🥽 **Kernal Pop VR v1.1.0** (kernalpop.pages.dev/vr/): correct eye height (rig was lifting the player 1.6 m), pause/resume (menu/voice/headset-off/RESUME button), ray reticle + ray stops at hit, poke can't pop stalks/bombs, combo + level-up callouts, menu fits + clickable in preview, sound toggle honoured, geometry-leak fixes.

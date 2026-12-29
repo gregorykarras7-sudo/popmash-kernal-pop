@@ -15,7 +15,7 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Pop</a><div id="ver">VR v1.0.0</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Pop</a><div id="ver">VR v1.1.0</div>
 <div id="ui"><h1>KERNAL POP <span class="gold">VR</span></h1>
 <div class="sub">🍿 Pop the falling popcorn with your controller ray + trigger. 🧈 Butter = bonus · ❤️ = extra heart. Don't pop the 🌿 stalks or 💣 bombs — and don't let popcorn hit the floor!</div>
 <div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
@@ -24,11 +24,11 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 import * as THREE from 'three';
 const statusEl=document.getElementById('status'),enter=document.getElementById('enter'),playBtn=document.getElementById('play');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
 document.getElementById('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070826);scene.fog=new THREE.Fog(0x070826,9,26);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
-const rig=new THREE.Group();rig.position.set(0,1.6,0);rig.add(camera);scene.add(rig);
+const rig=new THREE.Group();rig.add(camera);camera.position.y=1.6;scene.add(rig);
 scene.add(new THREE.HemisphereLight(0xffffff,0x221144,1.7));
 const glow=new THREE.PointLight(0xff2d96,30,22);glow.position.set(0,3.6,-2);scene.add(glow);
 const goldLight=new THREE.PointLight(0xffd23c,18,16);goldLight.position.set(0,2.4,-4);scene.add(goldLight);
@@ -60,7 +60,7 @@ x.fillStyle='rgba(8,8,42,.88)';x.strokeStyle='#ffd23c';x.lineWidth=8;
 x.beginPath();if(x.roundRect)x.roundRect(8,8,W-16,H-16,42);else x.rect(8,8,W-16,H-16);x.fill();x.stroke();
 x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
 const lvl=1+Math.floor(score/120);
-__drawWrapped(x,msg||('⭐ '+score+'   '+'❤️'.repeat(Math.max(0,hearts))+'   🚀 Lv '+lvl),W/2,H/2-16,W-70,H-96,'900',72);
+__drawWrapped(x,msg||('⭐ '+score+'   '+'❤️'.repeat(Math.max(0,hearts))+'   🚀 Lv '+lvl+(combo>=3?'   🔥×'+combo:'')),W/2,H/2-16,W-70,H-96,'900',72);
 x.fillStyle='#ffd23c';__fitLine(x,'🏆 Best '+best,W-70,'800',42);x.fillText('🏆 Best '+best,W/2,H-40);hud.tex.needsUpdate=true}
 function drawBtn(label){const x=btn.x,W=btn.c.width,H=btn.c.height;x.clearRect(0,0,W,H);
 x.fillStyle='#18b957';x.strokeStyle='#fff';x.lineWidth=10;
@@ -100,24 +100,35 @@ function makeItem(kind){
  scene.add(g);items.push(g);return g}
 function spawn(){const r=Math.random();
  const kind=r<.66?'pop':r<.76?'butter':r<.81?'heart':r<.915?'stalk':'bomb';makeItem(kind)}
-function burst(pos,color,n){for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color}));
+const _pGeo=new THREE.SphereGeometry(.035,6,6),_pMats={};
+function burst(pos,color,n){_pMats[color]=_pMats[color]||new THREE.MeshBasicMaterial({color});
+ for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(_pGeo,_pMats[color]);
  p.position.copy(pos);p.userData.v=new THREE.Vector3((Math.random()-.5)*2.2,Math.random()*1.8,(Math.random()-.5)*1.2);
  p.userData.life=.65;scene.add(p);particles.push(p)}}
 // tiny beeps, created on first user gesture
-let AC=null;function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+let AC=null;function beep(f,d,type){if(localStorage.getItem('popmash-vr-sound-kernalpop')==='0')return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,AC.currentTime);
  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
-function removeItem(g){scene.remove(g);const i=items.indexOf(g);if(i>=0)items.splice(i,1);if(hovered===g)setHover(null)}
+function removeItem(g){scene.remove(g);const i=items.indexOf(g);if(i>=0)items.splice(i,1);if(hovered===g)setHover(null);
+ g.traverse(o=>{if(o.geometry)o.geometry.dispose();
+  if(o.material&&![popMat,butterMat,stalkMat,bombMat,heartMat].includes(o.material))o.material.dispose();})}
 function loseHeart(why){hearts--;combo=0;beep(150,.3,'sawtooth');drawHud(why+'  '+'❤️'.repeat(Math.max(0,hearts)));
  statusEl.textContent=why;if(hearts<=0)gameOver()}
 function popItem(g){const kind=g.userData.kind,pos=g.position.clone();removeItem(g);
- if(kind==='pop'){combo++;const pts=10+(combo>=5?5:0);score+=pts;burst(pos,0xfff3c4,18);beep(620+combo*35,.1);drawHud()}
+ if(kind==='pop'){combo++;const pts=10+(combo>=5?5:0);const lv0=1+Math.floor(score/120);score+=pts;
+  burst(pos,0xfff3c4,18);beep(620+combo*35,.1);
+  if(1+Math.floor(score/120)>lv0){drawHud('🚀 Level '+(1+Math.floor(score/120))+' — faster!');beep(1046,.18,'triangle');}else drawHud()}
  else if(kind==='butter'){score+=25;burst(pos,0xffd23c,24);beep(880,.16,'triangle');drawHud('🧈 +25!  ⭐ '+score)}
  else if(kind==='heart'){hearts=Math.min(5,hearts+1);burst(pos,0xff2d55,22);beep(990,.2,'triangle');drawHud('❤️ +1 heart!')}
  else{burst(pos,kind==='bomb'?0xff5722:0x2e9e4f,28);loseHeart(kind==='bomb'?'💣 BOOM! −1 heart':'🌿 Stalk! −1 heart')}}
 function startGame(){items.slice().forEach(removeItem);score=0;hearts=3;combo=0;elapsed=0;spawnT=.25;state='playing';
  btn.mesh.visible=false;drawHud();statusEl.textContent='Pop the popcorn! Avoid stalks and bombs.';beep(660,.12,'triangle')}
+function pauseGame(){if(state!=='playing')return;state='paused';drawHud('⏸ Paused');
+ drawBtn('▶ RESUME');btn.mesh.visible=true;statusEl.textContent='Paused — tap RESUME to keep popping.'}
+function resumeGame(){if(state!=='paused')return;state='playing';btn.mesh.visible=false;drawHud()}
+window.__vrPaused=()=>state==='paused';
+window.__vrPauseToggle=()=>{state==='paused'?resumeGame():pauseGame();};
 function gameOver(){state='over';if(score>best){best=score;localStorage.setItem('kernalpop-vr-best',best)}
  drawHud('💥 Game over! ⭐ '+score);drawBtn('🔁 PLAY AGAIN');btn.mesh.visible=true;
  statusEl.textContent='Game over — score '+score+'. Best '+best+'. Tap PLAY AGAIN to restart.';beep(220,.45,'sawtooth')}
@@ -127,18 +138,29 @@ let hovered=null,hoverBtn=false;
 function setHover(g){if(hovered===g)return;if(hovered)hovered.scale.setScalar(1);hovered=g;if(g)g.scale.setScalar(1.22)}
 function aimTargets(){const t=items.map(g=>g.userData.hit);if(btn.mesh.visible)t.push(btn.mesh);return t}
 function handleHit(obj){if(!obj)return;
- if(obj===btn.mesh){if(state!=='playing')startGame();return}
+ if(obj===btn.mesh){if(state==='paused')resumeGame();else if(state!=='playing')startGame();return}
  if(state==='playing'&&obj.userData.item)popItem(obj.userData.item)}
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-7)]),new THREE.LineBasicMaterial({color:0xffd23c}));
  ctl.add(line);
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xffd23c}));ctl.add(tip);
- ctl.addEventListener('selectstart',()=>{const hits=raycastFrom(ctl);if(hits)handleHit(hits)});
+ ctl.userData.line=line;
+ const ret=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+ ret.visible=false;scene.add(ret);ctl.userData.reticle=ret;
+ ctl.addEventListener('selectstart',()=>{temp.identity().extractRotation(ctl.matrixWorld);
+  const o=new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld);
+  const d=new THREE.Vector3(0,0,-1).applyMatrix4(temp);
+  if(window.__vrMenuHit&&window.__vrMenuHit(o,d))return;
+  const hits=raycastFrom(ctl);if(hits)handleHit(hits)});
  rig.add(ctl);controllers.push(ctl)});
 function raycastFrom(ctl){temp.identity().extractRotation(ctl.matrixWorld);
  raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
  raycaster.ray.direction.set(0,0,-1).applyMatrix4(temp);
- const hit=raycaster.intersectObjects(aimTargets(),false)[0];return hit?hit.object:null}
+ const hit=raycaster.intersectObjects(aimTargets(),false)[0];
+ if(ctl.userData.line)ctl.userData.line.scale.z=hit?Math.min(1,hit.distance/7):1;
+ if(ctl.userData.reticle){ctl.userData.reticle.visible=!!hit;
+  if(hit)ctl.userData.reticle.position.copy(hit.point);}
+ return hit?hit.object:null}
 let yaw=0,pitch=0,drag=null,moved=0;
 renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0});
 addEventListener('pointermove',e=>{
@@ -163,7 +185,7 @@ if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupporte
 }).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
 enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
- s.addEventListener('end',()=>document.getElementById('ui').style.display='flex')}
+ s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';pauseGame();camera.position.y=1.6;})}
  catch(e){statusEl.textContent='Could not start VR: '+e.message}};
 const clock=new THREE.Clock(),ctlPos=new THREE.Vector3();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -173,16 +195,16 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
    if(hit===btn.mesh)bFound=true;else if(hit&&hit.userData.item)found=hit.userData.item;
    // poke: controller tip touching an item pops it too
    if(state==='playing'){ctlPos.setFromMatrixPosition(ctl.matrixWorld);
-    items.slice().forEach(g=>{if(g.position.distanceTo(ctlPos)<g.userData.r+.12)popItem(g)})}});
+    items.slice().forEach(g=>{if(g.userData.kind!=='stalk'&&g.userData.kind!=='bomb'&&g.position.distanceTo(ctlPos)<g.userData.r+.12)popItem(g)})}});
   setHover(found);hoverBtn=bFound;btn.mesh.scale.setScalar(hoverBtn?1.08:1)}
  if(state==='playing'){elapsed+=dt;const lvl=1+Math.floor(score/120);
   spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.55,1.25-(lvl-1)*.11)*(0.75+Math.random()*.5)}
   items.slice().forEach(g=>{g.position.y-=g.userData.vy*dt;
-   g.position.x+=Math.sin(t*2.2+g.userData.sway)*.18*dt;g.rotation.y+=g.userData.spin*dt;g.rotation.z+=g.userData.spin*.4*dt;
+   g.position.x=Math.max(-1.95,Math.min(1.95,g.position.x+Math.sin(t*2.2+g.userData.sway)*.18*dt));g.rotation.y+=g.userData.spin*dt;g.rotation.z+=g.userData.spin*.4*dt;
    if(g.position.y<.45){const kind=g.userData.kind,pos=g.position.clone();removeItem(g);
     if(kind==='pop'){burst(pos,0xfff3c4,8);loseHeart('🍿 Missed! −1 heart')}
     else if(kind==='butter'||kind==='heart'){/* bonus gone, no penalty */}
-    else burst(pos,0x2e9e4f,6)}})}
+    else burst(pos,kind==='bomb'?0xff5722:0x2e9e4f,6)}})}
  particles.slice().forEach(p=>{p.userData.life-=dt;p.position.addScaledVector(p.userData.v,dt);
   p.userData.v.y-=3.2*dt;p.scale.setScalar(Math.max(.01,p.userData.life/.65));
   if(p.userData.life<=0){scene.remove(p);particles.splice(particles.indexOf(p),1)}});
@@ -212,7 +234,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function clean(s){return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'')
    .replace(/[·•]/g,',').replace(/\s+/g,' ').trim();}
  function say(s,force){if(!narrOn||!window.speechSynthesis)return;
-  const t=clean(s);if(!t||t===lastSay)return;
+  const t=clean(s);if(!t||(t===lastSay&&Date.now()-lastSayT<4000))return;
   const now=Date.now();if(!force&&now-lastSayT<900&&!/win|over|solved|cleared|escaped|boom/i.test(t))return;
   lastSay=t;lastSayT=now;
   try{speechSynthesis.cancel();
@@ -238,10 +260,11 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   if(/\bnarrator (on|off)\b/.test(t)){setNarr(t.includes('narrator on'));return;}
   if(/\bvoice off\b/.test(t)){setVoice(false);return;}
   
-  if(/\bpause\b/.test(t)){if(state==='playing'){state='paused';drawHud('⏸ Paused — say resume');}return;}
-  if(/\bresume\b/.test(t)){if(state==='paused'){state='playing';drawHud();}return;}
+  if(/\bpause\b/.test(t)){if(state==='playing'&&window.__vrPauseToggle)window.__vrPauseToggle();return;}
+  if(/\bresume\b/.test(t)){if(state==='paused'&&window.__vrPauseToggle)window.__vrPauseToggle();return;}
   if(/\bstart\b|\bplay again\b|\bnew game\b/.test(t)){
-   if(state==='paused'){state='playing';drawHud();}else startGame();return;}
+   if(state==='paused'&&window.__vrPauseToggle)window.__vrPauseToggle();
+   else if(state!=='playing')startGame();return;}
 
  }
  function startRec(){if(!SR||rec)return;
@@ -273,7 +296,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
     new THREE.Vector3(0,0,-1).applyMatrix4(m));
    const hit=rc.intersectObjects([pN,pV],false)[0];
-   if(hit)hit.object.userData.action();});});}catch(e){}
+   if(hit&&hit.object.visible)hit.object.userData.action();});});}catch(e){}
 
  const ui=document.getElementById('ui');
  const row=document.createElement('div');row.className='row';
@@ -313,7 +336,10 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
   try{if(typeof gpanel!=='undefined'){gpanel.position.y=1.8+panelH;gpanel.position.z=-2.7-panelD;
    gframe.position.y=1.8+panelH;gframe.position.z=-2.74-panelD;}}catch(e){}
   localStorage.setItem(SK+'-ph',panelH);localStorage.setItem(SK+'-pd',panelD);}
- function recenter(){rig.position.copy(rig0);rig.rotation.set(0,0,0);
+ function recenter(){if(window.__vrRecenterCustom){window.__vrRecenterCustom();}
+  else if(renderer.xr.isPresenting){const d=new THREE.Vector3();camera.getWorldDirection(d);
+   rig.rotation.y-=Math.atan2(-d.x,-d.z);rig.position.x=rig0.x;rig.position.z=rig0.z;}
+  else{try{yaw=0;pitch=0;}catch(e){}}
   try{const s=renderer.xr.getSession();if(s)for(const src of s.inputSources)
    if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
     src.gamepad.hapticActuators[0].pulse(.7,120);}catch(e){}
@@ -323,13 +349,13 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function inProgress(){try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}
   try{if(typeof state!=='undefined')return state==='playing'||state==='paused';}catch(e){}
   try{if(typeof curGame!=='undefined')return !!curGame;}catch(e){}return false;}
- async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();
+ async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();setTimeout(()=>{exitArmed=false;drawMenu();},4000);
    if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');return;}
   try{const s=renderer.xr.getSession&&renderer.xr.getSession();
    if(s)await s.end();}catch(e){}
   location.href='https://popmash.pages.dev/vr/';}
  window.__vrExit=exitVR;
- let openCat=localStorage.getItem(MK+'-cat')||'Play';
+ let openCat=localStorage.getItem(MK+'-cat')||'▶ Play';let newArmed=false;
  const rig0=rig.position.clone();
  // tuck scattered narrator/voice panels into the menu
  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&
@@ -352,8 +378,8 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    if(x.roundRect)x.roundRect(40,y,w,h,22);else x.rect(40,y,w,h);x.fill();
    x.strokeStyle=opts.border||'#ffd23c';x.lineWidth=3;x.stroke();
    x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';
-   __fitLine(x,label,w-50,'800',44);x.fillText(label,70,y+h/2);
-   if(fn)hits.push({x:40,y:y,w:w,h:h,fn:fn});return y+h+14;}
+   __fitLine(x,label,w-50,'800',40);x.fillText(label,70,y+h/2);
+   if(fn)hits.push({x:40,y:y,w:w,h:h,fn:fn});return y+h+10;}
  function drawMenu(){const x=mc.getContext('2d');hits=[];
    x.clearRect(0,0,900,1720);x.fillStyle='rgba(8,8,38,.96)';x.beginPath();
    if(x.roundRect)x.roundRect(6,6,888,1708,36);else x.rect(6,6,888,1708);x.fill();
@@ -364,7 +390,8 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    x.fillText('Squeeze or Y / B button opens + closes this menu',450,112);
    let y=145;
    const cats={
-    '▶ Play':[['↻ New game / Start',()=>{playAction();}],
+    '▶ Play':[[(window.__vrPaused&&window.__vrPaused())?'▶ Resume':'⏸ Pause',()=>{if(window.__vrPauseToggle)window.__vrPauseToggle();drawMenu();}],
+      [newArmed?'⚠ Tap again — restart run?':'↻ New game / Start',()=>{if(inProgress()&&!newArmed){newArmed=true;drawMenu();if(window.__vrSay)window.__vrSay('Run in progress. Tap New game again to restart.');setTimeout(()=>{newArmed=false;drawMenu();},4000);return;}newArmed=false;setMenu(false);playAction();}],
       ['✖ Close menu',()=>setMenu(false)]],
     '⚙ Settings':[
       ['🧭 Move mode: '+(MOVE?loco:'fixed (comfortable)'),()=>{if(!MOVE)return;
@@ -389,17 +416,17 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
       ['🎓 Tutorial (step by step)',()=>{setMenu(false);showTut(0);}],
       ['👋 How to play',()=>{setMenu(false);showTut(0);}]]};
    for(const cat in cats){const open=openCat===cat;
-     y=row(x,y,820,86,(open?'▾ ':'▸ ')+cat,()=>{
+     y=row(x,y,820,68,(open?'▾ ':'▸ ')+cat,()=>{
        openCat=open?'':cat;localStorage.setItem(MK+'-cat',openCat);drawMenu();},
        {bg:open?'rgba(120,20,80,.95)':'rgba(30,30,70,.95)'});
-     if(open)for(const [label,fn] of cats[cat])y=row(x,y,820,78,'    '+label,fn);}
+     if(open)for(const [label,fn] of cats[cat])y=row(x,y,820,58,'    '+label,fn);}
    row(x,1590,820,100,exitArmed?'⚠ Tap again to exit — game in progress':'🚪 Exit to VR Arcade hub',()=>exitVR(),
      {bg:exitArmed?'rgba(153,27,27,.97)':'rgba(91,16,48,.97)',border:'#fda4af'});
    mtex.needsUpdate=true;}
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
    if(on)drawMenu();}
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome!", "Pop falling popcorn. Butter is bonus, hearts help. Avoid stalks and bombs, and do not let popcorn hit the floor. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray at cards, squares or buttons and pull the trigger to tap them. You stay in one comfortable spot for this game \u2014 no forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: start, pause, or resume. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
+ const STEPS=[["\ud83d\udc4b Welcome!", "Pop falling popcorn. Butter is bonus, hearts help. Avoid stalks and bombs, and do not let popcorn hit the floor. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point either controller at falling popcorn and pull the trigger to pop it \u2014 or poke it with the controller tip. Butter +25, hearts heal, stalks and bombs cost a heart. You stay in one comfortable spot \u2014 no forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: start, pause, or resume. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -437,19 +464,22 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  const ui=document.getElementById('ui');
  if(ui){const b=document.createElement('button');b.className='alt';
    b.textContent='🍿 Menu + Tutorial';b.onclick=()=>setMenu(!menuOpen);ui.appendChild(b);const rb=document.createElement('button');rb.className='alt';rb.textContent='🎯 Recenter';rb.onclick=()=>recenter();ui.appendChild(rb);const xb=document.createElement('button');xb.textContent='🚪 Exit to VR Arcade hub';xb.onclick=()=>exitVR();ui.appendChild(xb);}
- // clicks on menu/tutorial via controller trigger (UV)
- [0,1].forEach(i=>{try{const ctl=renderer.xr.getController(i);
-  ctl.addEventListener('selectstart',()=>{
-   const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
-   const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
-     new THREE.Vector3(0,0,-1).applyMatrix4(m));
-   const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
-   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return;
+ // clicks on menu/tutorial (UV): game trigger/tap handlers call this first
+ window.__vrMenuHit=(origin,dir)=>{const targets=[];
+   if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
+   if(!targets.length)return false;
+   const rc=new THREE.Raycaster(origin,dir);
+   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return false;
    const isMenu=hit.object===menu;
    const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
    const list=isMenu?hits:thits;
    const b=list.find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
-   if(b)b.fn();});}catch(e){}});
+   if(b)b.fn();return true;};
+ addEventListener('pointerup',e=>{if(renderer.xr.isPresenting||e.target!==renderer.domElement)return;
+   const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+   const rc=new THREE.Raycaster();rc.setFromCamera(m,camera);
+   if(window.__vrMenuHit(rc.ray.origin.clone(),rc.ray.direction.clone())){
+     e.stopPropagation();e.preventDefault();}},true);
  // locomotion + menu button polling (squeeze / Y-B; Quest system menu button is reserved)
  let prevBtn={},snapCool=0,teleCool=0,holdStart={};
  setInterval(()=>{const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return;
@@ -458,12 +488,11 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
      const gp=src.gamepad,ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0]||0,
            ay=gp.axes.length>=4?gp.axes[3]:gp.axes[1]||0;
      const key=src.handedness;
-     const menuBtn=!!(gp.buttons[1]&&gp.buttons[1].pressed)||
+     const menuBtn=(SLUG!=='kernalkeep'&&!!(gp.buttons[1]&&gp.buttons[1].pressed))||
                    !!(gp.buttons[5]&&gp.buttons[5].pressed);
      if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
      prevBtn[key]=menuBtn;
-     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed)||
-                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
      if(holdBtn){if(!holdStart[key])holdStart[key]=Date.now();
        else if(Date.now()-holdStart[key]>1000){holdStart[key]=Date.now()+99999;recenter();}}
      else holdStart[key]=0;
