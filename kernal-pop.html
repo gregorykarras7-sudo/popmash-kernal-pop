@@ -95,7 +95,7 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 @media (max-width:420px){#ctlLock{width:196px;padding:10px 8px;font-size:14px}#ctlPause{width:132px;padding:10px 8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#burst span,#gameLogo{animation:none}}
 </style></head><body>
-<nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=kernalpop-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
+<nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=kernalpop-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a> <a id="vr-link" href="vr/" aria-label="Play Kernal Pop in VR" title="Play in VR" style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#4de3ff,#0091ea);color:#00263a;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🥽 Play in VR</a></nav>
 <div class="wrap">
 <header><img id="gameLogo" src="logo.svg" width="384" height="384" fetchpriority="high" decoding="async" alt="PopMash Kernal Pop logo — winged popcorn kernal with a raw corn cob, star and butter"><h1>🍿 KERNAL POP 🪽</h1><div class="tag">Tap to pop! Reach the butter 🧈</div></header>
 <section id="home" class="card center">
@@ -281,12 +281,12 @@ body.screen-locked #game input[type=range]{touch-action:pan-y}
 <button type="button" data-pmf-suggest class="btn small">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.2</span></p>
+<p style="margin-top:10px">PopMash Kernal Pop · a <a href="https://popmash.pages.dev/?src=kernalpop">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.4.3</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.4.2';
+var APP_VERSION='v1.4.3';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var W=420,H=560,GROUND=64,BIRD_X=104,BIRD_R=17,OBS_SPACING=238;
@@ -1880,7 +1880,7 @@ paint();
 })();
 </script>
 
-<nav style="text-align:center;padding:6px 14px 18px"><a id="popmash-home-bottom" href="https://popmash.pages.dev/?src=kernalpop-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
+<nav style="text-align:center;padding:6px 14px 18px"><a id="popmash-home-bottom" href="https://popmash.pages.dev/?src=kernalpop-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a> <a id="vr-link-bottom" href="vr/" aria-label="Play Kernal Pop in VR" title="Play in VR" style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#4de3ff,#0091ea);color:#00263a;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🥽 Play in VR</a></nav>
 <script>
 /* PopMash Community Leaderboard v1 — opt-in, no account.
    Backend: per-player retained MQTT entries (each device owns one topic),
@@ -2048,7 +2048,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){return S},refresh:refresh};
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.4.2 -->
+<!-- PopMash Support & Suggest popup v1.4.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -2076,7 +2076,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,state:function(){re
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Pop', VER='v1.4.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Pop', VER='v1.4.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

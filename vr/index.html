@@ -1,0 +1,191 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kernal Pop VR — PopMash Games</title><meta name="description" content="Pop falling popcorn in VR. Dodge the stalks and bombs. Free in your browser.">
+<meta property="og:title" content="Kernal Pop VR"><meta property="og:description" content="Pop falling popcorn in VR. Pop in. Play free."><meta property="og:image" content="https://kernalpop.pages.dev/og-card.png">
+<link rel="icon" href="../icon-192.png"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070826;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+#ui{position:fixed;inset:auto 0 0 0;z-index:5;padding:14px;display:flex;flex-direction:column;align-items:center;gap:9px;background:linear-gradient(transparent,rgba(5,5,30,.94) 35%)}
+h1{margin:0;font-size:clamp(28px,6vw,52px);letter-spacing:2px;text-shadow:0 0 24px #ff2d96;text-align:center}.gold{color:#ffd23c}.sub{opacity:.92;text-align:center;max-width:720px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight:900;cursor:pointer}
+#enter{background:linear-gradient(180deg,#ffe066,#f5a623);color:#241a00;box-shadow:0 0 28px rgba(255,210,60,.55)}#enter:disabled{opacity:.55}
+#play{background:linear-gradient(180deg,#7CFC9B,#18b957);color:#04240f}
+#status{font-size:14px;opacity:.92;text-align:center;max-width:720px}
+#home{position:fixed;top:12px;left:12px;z-index:6;background:rgba(10,12,40,.82);color:#ffd23c;border:1px solid #ffd23c;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:900}
+#ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 Kernal Pop</a><div id="ver">VR v1.0.0</div>
+<div id="ui"><h1>KERNAL POP <span class="gold">VR</span></h1>
+<div class="sub">🍿 Pop the falling popcorn with your controller ray + trigger. 🧈 Butter = bonus · ❤️ = extra heart. Don't pop the 🌿 stalks or 💣 bombs — and don't let popcorn hit the floor!</div>
+<div class="row"><button id="enter" disabled>Checking VR…</button><button id="play">▶ Play preview</button></div>
+<div id="status">Drag to look around. Tap popcorn to pop it — on Quest, tap Enter VR, then point + pull the trigger.</div></div>
+<script type="module">
+import * as THREE from 'three';
+const statusEl=document.getElementById('status'),enter=document.getElementById('enter'),playBtn=document.getElementById('play');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+document.getElementById('scene').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x070826);scene.fog=new THREE.Fog(0x070826,9,26);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
+const rig=new THREE.Group();rig.position.set(0,1.6,0);rig.add(camera);scene.add(rig);
+scene.add(new THREE.HemisphereLight(0xffffff,0x221144,1.7));
+const glow=new THREE.PointLight(0xff2d96,30,22);glow.position.set(0,3.6,-2);scene.add(glow);
+const goldLight=new THREE.PointLight(0xffd23c,18,16);goldLight.position.set(0,2.4,-4);scene.add(goldLight);
+// neon arcade room
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x11113d,roughness:.35,metalness:.25}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const grid=new THREE.PolarGridHelper(9,24,10,64,0x00dcff,0xff2d96);grid.position.y=.01;scene.add(grid);
+const wall=new THREE.Mesh(new THREE.CylinderGeometry(9,9,5.4,64,1,true),new THREE.MeshStandardMaterial({color:0x0d0d38,side:THREE.BackSide}));
+wall.position.y=2.7;scene.add(wall);
+for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const strip=new THREE.Mesh(new THREE.BoxGeometry(.06,4.8,.06),new THREE.MeshBasicMaterial({color:i%2?0x00dcff:0xff2d96}));
+strip.position.set(Math.sin(a)*8.8,2.4,Math.cos(a)*8.8);scene.add(strip)}
+// play-zone frame in front of the player
+const frameMat=new THREE.MeshBasicMaterial({color:0xffd23c});
+[[-2.15,1.85],[2.15,1.85]].forEach(p=>{const post=new THREE.Mesh(new THREE.BoxGeometry(.07,3.7,.07),frameMat);post.position.set(p[0],p[1],-3.4);scene.add(post)});
+const beam=new THREE.Mesh(new THREE.BoxGeometry(4.37,.07,.07),frameMat);beam.position.set(0,3.72,-3.4);scene.add(beam);
+const bucket=new THREE.Mesh(new THREE.CylinderGeometry(1.9,1.35,.5,32,1,true),new THREE.MeshStandardMaterial({color:0xd81b60,roughness:.5,side:THREE.DoubleSide}));
+bucket.position.set(0,.28,-3.4);bucket.scale.z=.45;scene.add(bucket);
+function textPanel(w,h){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+return{mesh,c,x:c.getContext('2d'),tex}}
+const sign=textPanel(5.2,.95);sign.mesh.position.set(0,4.35,-5.4);scene.add(sign.mesh);
+(function(){const x=sign.x;x.textAlign='center';x.font='900 118px system-ui';x.shadowColor='#ff2d96';x.shadowBlur=34;x.fillStyle='#fff';
+x.fillText('🍿 KERNAL POP VR',512,128);sign.tex.needsUpdate=true})();
+const hud=textPanel(3.4,.78);hud.mesh.position.set(0,3.28,-4.15);scene.add(hud.mesh);
+const btn=textPanel(2.3,.72);btn.mesh.position.set(0,1.55,-3.35);btn.mesh.userData.isButton=true;scene.add(btn.mesh);
+let state='menu',score=0,hearts=3,best=+(localStorage.getItem('kernalpop-vr-best')||0),spawnT=0,elapsed=0,combo=0;
+function drawHud(msg){const x=hud.x,W=hud.c.width,H=hud.c.height;x.clearRect(0,0,W,H);
+x.fillStyle='rgba(8,8,42,.88)';x.strokeStyle='#ffd23c';x.lineWidth=8;
+x.beginPath();if(x.roundRect)x.roundRect(8,8,W-16,H-16,42);else x.rect(8,8,W-16,H-16);x.fill();x.stroke();
+x.textAlign='center';x.fillStyle='#fff';x.font='900 74px system-ui';
+const lvl=1+Math.floor(score/120);
+x.fillText(msg||('⭐ '+score+'   '+'❤️'.repeat(Math.max(0,hearts))+'   🚀 Lv '+lvl),W/2,H/2+6);
+x.font='800 42px system-ui';x.fillStyle='#ffd23c';x.fillText('🏆 Best '+best,W/2,H-42);hud.tex.needsUpdate=true}
+function drawBtn(label){const x=btn.x,W=btn.c.width,H=btn.c.height;x.clearRect(0,0,W,H);
+x.fillStyle='#18b957';x.strokeStyle='#fff';x.lineWidth=10;
+x.beginPath();if(x.roundRect)x.roundRect(10,10,W-20,H-20,70);else x.rect(10,10,W-20,H-20);x.fill();x.stroke();
+x.textAlign='center';x.fillStyle='#fff';x.font='900 96px system-ui';x.fillText(label,W/2,H/2+36);btn.tex.needsUpdate=true}
+drawHud('🍿 Pop the popcorn!');drawBtn('▶ START');
+// ---- falling items ----
+const items=[],particles=[];
+const popMat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.85,emissive:0x332200});
+const butterMat=new THREE.MeshStandardMaterial({color:0xffd23c,roughness:.35,emissive:0x664d00});
+const stalkMat=new THREE.MeshStandardMaterial({color:0x2e9e4f,roughness:.7,emissive:0x063d16});
+const bombMat=new THREE.MeshStandardMaterial({color:0x181828,roughness:.35,metalness:.5,emissive:0x330000});
+const heartMat=new THREE.MeshStandardMaterial({color:0xff2d55,roughness:.4,emissive:0x550011});
+function makeItem(kind){
+ const g=new THREE.Group();g.userData.kind=kind;
+ if(kind==='pop'){for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.13+Math.random()*.07,12,10),popMat);
+   s.position.set((Math.random()-.5)*.24,(Math.random()-.5)*.24,(Math.random()-.5)*.16);g.add(s)}
+  const kern=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),butterMat);kern.position.y=-.16;g.add(kern);g.userData.r=.30}
+ else if(kind==='butter'){const b=new THREE.Mesh(new THREE.BoxGeometry(.42,.24,.24),butterMat);g.add(b);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(.34,.08,.18),new THREE.MeshStandardMaterial({color:0xfff0a0,emissive:0x665500}));top.position.y=.16;g.add(top);g.userData.r=.32}
+ else if(kind==='heart'){const a=new THREE.Mesh(new THREE.SphereGeometry(.16,14,12),heartMat);a.position.x=-.13;a.position.y=.09;g.add(a);
+  const b=a.clone();b.position.x=.13;g.add(b);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.24,.42,4),heartMat);tip.rotation.x=Math.PI;tip.rotation.y=Math.PI/4;tip.position.y=-.14;tip.scale.z=.55;g.add(tip);g.userData.r=.34}
+ else if(kind==='stalk'){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.10,1.05,10),stalkMat);g.add(stem);
+  for(let i=0;i<4;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.62,8),stalkMat);
+   leaf.position.set((i%2?1:-1)*.22,-.3+i*.24,0);leaf.rotation.z=(i%2?-1:1)*1.05;g.add(leaf)}g.userData.r=.42}
+ else{const body=new THREE.Mesh(new THREE.SphereGeometry(.27,18,14),bombMat);g.add(body);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.14,10),new THREE.MeshStandardMaterial({color:0x888899,metalness:.7,roughness:.3}));cap.position.y=.3;g.add(cap);
+  const spark=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),new THREE.MeshBasicMaterial({color:0xff8c00}));spark.position.set(.1,.45,0);g.add(spark);g.userData.r=.34}
+ // invisible fat hit-sphere so rays/pokes land easily
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(g.userData.r,8,8),new THREE.MeshBasicMaterial({visible:false}));
+ hit.userData.item=g;g.add(hit);g.userData.hit=hit;
+ g.position.set(-1.75+Math.random()*3.5,3.45,-2.95-Math.random()*.85);
+ const lvl=1+Math.floor(score/120);
+ g.userData.vy=(.42+Math.random()*.22)*(1+(lvl-1)*.13);
+ g.userData.sway=Math.random()*6.28;g.userData.spin=(Math.random()-.5)*1.6;
+ scene.add(g);items.push(g);return g}
+function spawn(){const r=Math.random();
+ const kind=r<.66?'pop':r<.76?'butter':r<.81?'heart':r<.915?'stalk':'bomb';makeItem(kind)}
+function burst(pos,color,n){for(let i=0;i<(n||16);i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color}));
+ p.position.copy(pos);p.userData.v=new THREE.Vector3((Math.random()-.5)*2.2,Math.random()*1.8,(Math.random()-.5)*1.2);
+ p.userData.life=.65;scene.add(p);particles.push(p)}}
+// tiny beeps, created on first user gesture
+let AC=null;function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,AC.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
+function removeItem(g){scene.remove(g);const i=items.indexOf(g);if(i>=0)items.splice(i,1);if(hovered===g)setHover(null)}
+function loseHeart(why){hearts--;combo=0;beep(150,.3,'sawtooth');drawHud(why+'  '+'❤️'.repeat(Math.max(0,hearts)));
+ statusEl.textContent=why;if(hearts<=0)gameOver()}
+function popItem(g){const kind=g.userData.kind,pos=g.position.clone();removeItem(g);
+ if(kind==='pop'){combo++;const pts=10+(combo>=5?5:0);score+=pts;burst(pos,0xfff3c4,18);beep(620+combo*35,.1);drawHud()}
+ else if(kind==='butter'){score+=25;burst(pos,0xffd23c,24);beep(880,.16,'triangle');drawHud('🧈 +25!  ⭐ '+score)}
+ else if(kind==='heart'){hearts=Math.min(5,hearts+1);burst(pos,0xff2d55,22);beep(990,.2,'triangle');drawHud('❤️ +1 heart!')}
+ else{burst(pos,kind==='bomb'?0xff5722:0x2e9e4f,28);loseHeart(kind==='bomb'?'💣 BOOM! −1 heart':'🌿 Stalk! −1 heart')}}
+function startGame(){items.slice().forEach(removeItem);score=0;hearts=3;combo=0;elapsed=0;spawnT=.25;state='playing';
+ btn.mesh.visible=false;drawHud();statusEl.textContent='Pop the popcorn! Avoid stalks and bombs.';beep(660,.12,'triangle')}
+function gameOver(){state='over';if(score>best){best=score;localStorage.setItem('kernalpop-vr-best',best)}
+ drawHud('💥 Game over! ⭐ '+score);drawBtn('🔁 PLAY AGAIN');btn.mesh.visible=true;
+ statusEl.textContent='Game over — score '+score+'. Best '+best+'. Tap PLAY AGAIN to restart.';beep(220,.45,'sawtooth')}
+// ---- aiming: controller rays (both hands) + poke + mouse/tap fallback ----
+const raycaster=new THREE.Raycaster(),temp=new THREE.Matrix4(),controllers=[];
+let hovered=null,hoverBtn=false;
+function setHover(g){if(hovered===g)return;if(hovered)hovered.scale.setScalar(1);hovered=g;if(g)g.scale.setScalar(1.22)}
+function aimTargets(){const t=items.map(g=>g.userData.hit);if(btn.mesh.visible)t.push(btn.mesh);return t}
+function handleHit(obj){if(!obj)return;
+ if(obj===btn.mesh){if(state!=='playing')startGame();return}
+ if(state==='playing'&&obj.userData.item)popItem(obj.userData.item)}
+[0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-7)]),new THREE.LineBasicMaterial({color:0xffd23c}));
+ ctl.add(line);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xffd23c}));ctl.add(tip);
+ ctl.addEventListener('selectstart',()=>{const hits=raycastFrom(ctl);if(hits)handleHit(hits)});
+ rig.add(ctl);controllers.push(ctl)});
+function raycastFrom(ctl){temp.identity().extractRotation(ctl.matrixWorld);
+ raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
+ raycaster.ray.direction.set(0,0,-1).applyMatrix4(temp);
+ const hit=raycaster.intersectObjects(aimTargets(),false)[0];return hit?hit.object:null}
+let yaw=0,pitch=0,drag=null,moved=0;
+renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0});
+addEventListener('pointermove',e=>{
+ if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);
+  yaw=Math.max(-.85,Math.min(.85,yaw-dx*.004));pitch=Math.max(-.6,Math.min(.6,pitch-dy*.004));drag=[e.clientX,e.clientY]}
+ if(!renderer.xr.isPresenting){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  raycaster.setFromCamera(m,camera);const hit=raycaster.intersectObjects(aimTargets(),false)[0];
+  setHover(hit&&hit.object.userData.item?hit.object.userData.item:null);
+  hoverBtn=!!(hit&&hit.object===btn.mesh);btn.mesh.scale.setScalar(hoverBtn?1.08:1)}});
+addEventListener('pointerup',e=>{const wasDrag=moved>9;drag=null;if(wasDrag||renderer.xr.isPresenting)return;
+ if(e.target!==renderer.domElement)return;
+ const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(m,camera);const hit=raycaster.intersectObjects(aimTargets(),false)[0];
+ if(hit)handleHit(hit.object)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+playBtn.onclick=()=>{startGame();statusEl.textContent='Playing in preview — tap popcorn to pop it. Drag to look around.'};
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
+ if(ok){enter.disabled=false;enter.textContent='🥽 Enter VR';
+  statusEl.textContent='VR ready. Enter, point at START, pull the trigger — then pop that popcorn!'}
+ else{enter.textContent='Preview mode — no VR headset here';
+  statusEl.textContent='No immersive VR on this device. Play the preview here, or open this page on Quest and tap Enter VR.'}
+}).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
+enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+ await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
+ s.addEventListener('end',()=>document.getElementById('ui').style.display='flex')}
+ catch(e){statusEl.textContent='Could not start VR: '+e.message}};
+const clock=new THREE.Clock(),ctlPos=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+ else{let found=null,bFound=false;
+  controllers.forEach(ctl=>{const hit=raycastFrom(ctl);
+   if(hit===btn.mesh)bFound=true;else if(hit&&hit.userData.item)found=hit.userData.item;
+   // poke: controller tip touching an item pops it too
+   if(state==='playing'){ctlPos.setFromMatrixPosition(ctl.matrixWorld);
+    items.slice().forEach(g=>{if(g.position.distanceTo(ctlPos)<g.userData.r+.12)popItem(g)})}});
+  setHover(found);hoverBtn=bFound;btn.mesh.scale.setScalar(hoverBtn?1.08:1)}
+ if(state==='playing'){elapsed+=dt;const lvl=1+Math.floor(score/120);
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.55,1.25-(lvl-1)*.11)*(0.75+Math.random()*.5)}
+  items.slice().forEach(g=>{g.position.y-=g.userData.vy*dt;
+   g.position.x+=Math.sin(t*2.2+g.userData.sway)*.18*dt;g.rotation.y+=g.userData.spin*dt;g.rotation.z+=g.userData.spin*.4*dt;
+   if(g.position.y<.45){const kind=g.userData.kind,pos=g.position.clone();removeItem(g);
+    if(kind==='pop'){burst(pos,0xfff3c4,8);loseHeart('🍿 Missed! −1 heart')}
+    else if(kind==='butter'||kind==='heart'){/* bonus gone, no penalty */}
+    else burst(pos,0x2e9e4f,6)}})}
+ particles.slice().forEach(p=>{p.userData.life-=dt;p.position.addScaledVector(p.userData.v,dt);
+  p.userData.v.y-=3.2*dt;p.scale.setScalar(Math.max(.01,p.userData.life/.65));
+  if(p.userData.life<=0){scene.remove(p);particles.splice(particles.indexOf(p),1)}});
+ glow.intensity=26+Math.sin(t*2)*6;renderer.render(scene,camera)});
+</script></body></html>
